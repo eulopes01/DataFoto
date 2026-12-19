@@ -4,3 +4,4 @@ export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 export const MAX_HEIF_PIXELS = 50_000_000;
 export const MAX_PIXELS = 80_000_000;
 export const MAX_BATCH_FILES = 200;
+export const MAX_QUICK_PHOTOS = 2000;

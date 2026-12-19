@@ -33,11 +33,25 @@ When DataFoto saves a JPEG/PNG it also hides, inside the file, the stamp setting
 - Only files saved by this version of DataFoto can be edited. Re-saving through other programs usually drops the hidden data. The hidden data holds the stamp text (including GPS and place), so treat the files as sensitive.
 - The Share button does not embed it. In a batch, photos that already carry a stamp are stamped over, not restored.
 
+### Saved styles
+In the **Estilo** tab, *Estilos salvos* keeps named looks: position, alignment, background, font, color, sizes, date/time/coordinate formats, which fields show, the Local text and the output format. Date, time and GPS are never part of a style: they come from each photo.
+- Stored in `presets.json` in the app's data folder (Linux: `~/.local/share/dev.photodataextractor.app/`; Windows: `%APPDATA%\dev.photodataextractor.app\`). To move styles to another computer, copy that file.
+- Rust validates every style again before saving (name 1 to 40 characters, up to 50 styles, same ranges as the sliders). A damaged or tampered file reads as "no styles"; invalid entries are dropped.
+- Saving with an existing name (any letter case) replaces it. Delete asks for a second click.
+
+### Quick Stamp (tab "Rápido")
+Pick a style (or the current one), then **Escolher pastas e carimbar**: choose the folder with the photos (subfolders included) and the folder to save into. Each photo is stamped with its own EXIF date and GPS, and the subfolder structure is recreated in the output folder.
+- Photos with no date in the EXIF are **skipped and listed** (never stamped with a guessed date). Photos that fail are listed with a plain reason. You can cancel at any time.
+- Output names are `<name>-geostamp.<ext>`, never overwriting (`-2`, `-3`). Files already named `*-geostamp*` and hidden files or folders are ignored, so running again does not stamp outputs.
+- The WebView never sees paths: Rust scans the folder, refuses links, and the WebView refers to photos by number. Limits: 2000 photos, 8 levels of subfolders, 25 MB per photo.
+- Saved files also carry the hidden stamp data, so they can be reopened and edited.
+- One photo at a time (the stamp is drawn in the WebView), so very large folders take a while.
+
 ### Logo at install and at start
 The Windows installers (NSIS and MSI) use the logo in their banner and welcome images (`src-tauri/installer/*.bmp`, sizes required by Tauri: 150×57, 164×314, 493×58, 493×312). When the app opens it shows the logo on a splash for under a second, in the current theme.
 
 ## Architecture
-- `crates/extractor-core` (pure Rust, no Tauri): `file_validator` + `image_dimensions` (size, magic bytes, 80 MP cap read from the header), `exif_reader`, `coordinate_parser`, `datetime_parser`, `batch`, `export` (CSV/JSON), `file_names`, `heif_decoder` (HEIC → pixels), `stamp_container` + `stamp_payload` (hidden stamp data inside JPEG/PNG), `image_output`, `file_writer` (atomic write, never overwrites).
+- `crates/extractor-core` (pure Rust, no Tauri): `file_validator` + `image_dimensions` (size, magic bytes, 80 MP cap read from the header), `exif_reader`, `coordinate_parser`, `datetime_parser`, `batch`, `export` (CSV/JSON), `file_names`, `heif_decoder` (HEIC → pixels), `stamp_container` + `stamp_payload` (hidden stamp data inside JPEG/PNG), `style_presets` + `preset_storage` (saved styles), `folder_scan` + `quick_files` (Quick Stamp), `image_output`, `file_writer` (atomic write, never overwrites).
 - `src-tauri`: thin IPC shell. Photos arrive as a raw binary body; native dialogs are opened in Rust, so the WebView never sends file paths. Last results live in Rust, so exports never depend on data sent back by the WebView.
 - `src` (`domain → application → infrastructure`, plus `ui`): every Rust response is validated with a strict `zod` schema; text is rendered only through `textContent`; the stamp is drawn on a `<canvas>`. The strict CSP forbids inline styles.
 

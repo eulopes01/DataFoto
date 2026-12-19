@@ -107,6 +107,12 @@
           </svg>
           Lote
         </button>
+        <button type="button" class="tab-btn" data-tab="rapido" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          Rápido
+        </button>
       </nav>
 
       <div class="tab-content-scroll">
@@ -211,6 +217,20 @@
 
         <!-- TAB: ESTILO -->
         <div class="tab-panel" id="tab-estilo">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Estilos salvos</span>
+            </div>
+            <select id="selectPreset" aria-label="Estilos salvos"></select>
+            <div class="field-grid">
+              <button type="button" class="btn" id="btnPresetApply" disabled>Aplicar</button>
+              <button type="button" class="btn btn-ghost" id="btnPresetDelete" disabled>Excluir</button>
+            </div>
+            <input type="text" id="inputPresetName" maxlength="40" placeholder="Nome do novo estilo" aria-label="Nome do estilo" autocomplete="off" />
+            <button type="button" class="btn btn-primary btn-block" id="btnPresetSave">Salvar estilo atual</button>
+            <span class="helper-text" id="presetStatus" role="status" aria-live="polite">Um estilo guarda posição, fonte, cor, tamanhos, formatos, o texto de Local e o formato de saída. Data, hora e GPS vêm de cada foto.</span>
+          </div>
+
           <div class="card">
             <div class="card-header">
               <span class="card-title">Posição na foto</span>
@@ -401,6 +421,36 @@
             </div>
             <span class="helper-text">O estilo é o da aba Estilo. Data ou GPS ausentes no EXIF ficam fora do carimbo. O texto de Local é o mesmo para todas as fotos.</span>
             <ul class="failure-list" id="batchFailures"></ul>
+          </div>
+        </div>
+
+        <!-- TAB: RÁPIDO -->
+        <div class="tab-panel" id="tab-rapido">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Quick Stamp</span>
+            </div>
+            <span class="helper-text">Escolha um estilo, a pasta com as fotos (as subpastas entram) e a pasta onde salvar. Cada foto recebe a própria data e GPS do EXIF.</span>
+            <select id="selectQuickPreset" aria-label="Estilo do Quick Stamp"></select>
+            <button type="button" class="btn btn-primary btn-block" id="btnQuickStart">Escolher pastas e carimbar</button>
+            <div class="hidden" id="quickProgressBox">
+              <div class="slider-head">
+                <span id="quickProgressText">0 / 0</span>
+                <button type="button" class="btn btn-sm btn-ghost" id="btnQuickCancel">Cancelar</button>
+              </div>
+              <progress id="quickProgress" max="100" value="0"></progress>
+            </div>
+            <span class="helper-text" id="quickSummary" role="status" aria-live="polite"></span>
+          </div>
+          <div class="card hidden" id="quickReportCard">
+            <div class="card-header">
+              <span class="card-title">Puladas (sem data no EXIF)</span>
+            </div>
+            <ul class="failure-list" id="quickSkipped"></ul>
+            <div class="card-header">
+              <span class="card-title">Com erro</span>
+            </div>
+            <ul class="failure-list" id="quickFailures"></ul>
           </div>
         </div>
       </div>

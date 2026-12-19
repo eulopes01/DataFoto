@@ -15,6 +15,11 @@ pub enum ExtractionError {
     ImageTooLarge,
     ImageDecodeFailed,
     InvalidStampData,
+    InvalidPreset,
+    TooManyPresets,
+    NoQuickJob,
+    NoImagesFound,
+    FolderTooLarge,
 }
 
 impl ExtractionError {
@@ -32,6 +37,11 @@ impl ExtractionError {
             Self::ImageTooLarge => "image-too-large",
             Self::ImageDecodeFailed => "image-decode-failed",
             Self::InvalidStampData => "invalid-stamp-data",
+            Self::InvalidPreset => "invalid-preset",
+            Self::TooManyPresets => "too-many-presets",
+            Self::NoQuickJob => "no-quick-job",
+            Self::NoImagesFound => "no-images-found",
+            Self::FolderTooLarge => "folder-too-large",
         }
     }
 }

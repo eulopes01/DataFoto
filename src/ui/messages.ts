@@ -14,6 +14,11 @@ const ERROR_MESSAGES: Record<string, string> = {
   "export-failed": "Não foi possível gravar o arquivo.",
   "batch-too-large": "Selecione no máximo 200 fotos por vez.",
   "no-output-folder": "Escolha primeiro a pasta de destino.",
+  "invalid-preset": "O estilo não é válido (nome de 1 a 40 caracteres).",
+  "too-many-presets": "Limite de 50 estilos salvos atingido. Exclua algum.",
+  "no-quick-job": "Escolha primeiro a pasta com as fotos.",
+  "no-images-found": "Nenhuma foto (JPG, PNG, HEIC, WebP ou TIFF) nesta pasta.",
+  "folder-too-large": "A pasta tem mais de 2000 fotos. Escolha uma pasta menor.",
   "invalid-request": "Pedido inválido.",
   "invalid-response": "Resposta inesperada do aplicativo.",
 };
