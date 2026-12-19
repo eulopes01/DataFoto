@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Photo Data Extractor</title>
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Photo Data Extractor</h1>
+        <p class="subtitle">Lê data, hora, coordenadas e câmera dos metadados EXIF. Tudo é processado neste computador.</p>
+      </header>
+      <section class="toolbar" aria-label="Ações">
+        <button id="pick-button" type="button">Selecionar fotos</button>
+        <button id="export-csv-button" type="button" disabled>Exportar CSV</button>
+        <button id="export-json-button" type="button" disabled>Exportar JSON</button>
+      </section>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div id="results-container"></div>
+    </main>
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>

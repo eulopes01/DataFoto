@@ -1,0 +1,35 @@
+use std::fmt;
+
+/// Generic, non-leaking error codes. They never contain paths or file content.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExtractionError {
+    FileUnreadable,
+    FileTooLarge,
+    FileEmpty,
+    UnsupportedFormat,
+    ExifCorrupted,
+    ExportFailed,
+    BatchTooLarge,
+}
+
+impl ExtractionError {
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::FileUnreadable => "file-unreadable",
+            Self::FileTooLarge => "file-too-large",
+            Self::FileEmpty => "file-empty",
+            Self::UnsupportedFormat => "unsupported-format",
+            Self::ExifCorrupted => "exif-corrupted",
+            Self::ExportFailed => "export-failed",
+            Self::BatchTooLarge => "batch-too-large",
+        }
+    }
+}
+
+impl fmt::Display for ExtractionError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for ExtractionError {}

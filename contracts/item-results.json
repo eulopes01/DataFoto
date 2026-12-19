@@ -1,0 +1,52 @@
+[
+  {
+    "errorCode": null,
+    "fileName": "sample.jpg",
+    "metadata": {
+      "cameraMake": {
+        "source": "exif",
+        "value": "TestCam"
+      },
+      "cameraModel": null,
+      "capturedAtLocal": {
+        "source": "exif",
+        "value": "2024-05-01T10:20:30"
+      },
+      "gpsPosition": {
+        "source": "exif",
+        "value": {
+          "altitudeMeters": 760.0,
+          "latitude": -23.55,
+          "longitude": -46.63333333333333
+        }
+      },
+      "gpsTimestampUtc": null,
+      "utcOffset": {
+        "source": "exif",
+        "value": "-03:00"
+      }
+    },
+    "warnings": []
+  },
+  {
+    "errorCode": null,
+    "fileName": "sample.png",
+    "metadata": {
+      "cameraMake": null,
+      "cameraModel": null,
+      "capturedAtLocal": null,
+      "gpsPosition": null,
+      "gpsTimestampUtc": null,
+      "utcOffset": null
+    },
+    "warnings": [
+      "no-exif-data"
+    ]
+  },
+  {
+    "errorCode": "unsupported-format",
+    "fileName": "sample.txt",
+    "metadata": null,
+    "warnings": []
+  }
+]
