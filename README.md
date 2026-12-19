@@ -6,6 +6,18 @@ Desktop app (Tauri 2 + TypeScript + Rust, Windows 11 and Linux) that reads **dat
 
 **Stage 1 (this version):** EXIF, with the GeoStamp interface (stamp date, weekday, time, GPS and a place note onto the photo; one photo or a batch). **Stage 2 (planned):** OCR for text printed on the image, as a fallback behind the same result model (`source: "ocr"` is already reserved).
 
+## Download
+Get the installers only from the repository's **Releases** page. Each release lists a `SHA256SUMS.txt`; compare it with the SHA-256 of the file you downloaded (Windows: `Get-FileHash <file> -Algorithm SHA256`; Linux: `sha256sum <file>`) before installing. Files from the Actions tab, from other sites or sent by message are not official. Pull requests are built and tested but never produce downloadable installers.
+
+The Windows installers are not signed yet, so SmartScreen warns on first run: check the SHA-256, then choose "More info" and "Run anyway".
+
+### For maintainers: publishing a release
+1. Set the same version in `src-tauri/tauri.conf.json`, `package.json` and the `Cargo.toml` files, and commit.
+2. Push a tag with that version: `git tag v0.1.0 && git push origin v0.1.0`.
+3. The *Release* workflow builds everything and creates a **draft** release with the installers and `SHA256SUMS.txt`. Check it, then publish it on GitHub.
+
+The tag must match the app version or the workflow stops. When a signing certificate exists, put its secrets only in the release workflow and never in pull-request workflows.
+
 ## Setup
 - Node 22.12+ and Rust (stable). No environment variables are needed.
 - Linux only: `sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev librsvg2-dev libayatana-appindicator3-dev build-essential pkg-config`

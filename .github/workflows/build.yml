@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -56,7 +57,9 @@ jobs:
       - name: Build installers
         run: npx tauri build --bundles ${{ matrix.bundles }}
 
+      # Pull requests (including ones from forks) are built and tested, but never produce downloadable installers.
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           name: ${{ matrix.artifact }}
           path: |
