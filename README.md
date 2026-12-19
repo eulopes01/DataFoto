@@ -5,7 +5,7 @@ Desktop app (Tauri 2 + TypeScript + Rust, Windows 11 and Linux) that reads **dat
 **Stage 1 (this version):** EXIF, with the GeoStamp interface (stamp date, weekday, time, GPS and a place note onto the photo; one photo or a batch). **Stage 2 (planned):** OCR for text printed on the image, as a fallback behind the same result model (`source: "ocr"` is already reserved).
 
 ## Setup
-- Node 20+ and Rust (stable). No environment variables are needed.
+- Node 22.12+ and Rust (stable). No environment variables are needed.
 - Linux only: `sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev librsvg2-dev libayatana-appindicator3-dev build-essential pkg-config`
 - `npm install`
 
