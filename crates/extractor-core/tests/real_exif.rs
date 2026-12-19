@@ -4,7 +4,7 @@ use std::io::Write;
 
 use extractor_core::batch::extract_single;
 use extractor_core::model::{ItemResult, Warning};
-use support::{build_jpeg, gps_entries, Entry};
+use support::{Entry, build_jpeg, gps_entries};
 
 fn extract_from_jpeg(bytes: &[u8]) -> ItemResult {
     let mut file = tempfile::Builder::new().suffix(".jpg").tempfile().unwrap();
@@ -13,7 +13,12 @@ fn extract_from_jpeg(bytes: &[u8]) -> ItemResult {
 }
 
 fn full_gps() -> Vec<Entry> {
-    let mut entries = gps_entries([(23, 1), (33, 1), (0, 1)], "S", [(46, 1), (38, 1), (0, 1)], "W");
+    let mut entries = gps_entries(
+        [(23, 1), (33, 1), (0, 1)],
+        "S",
+        [(46, 1), (38, 1), (0, 1)],
+        "W",
+    );
     entries.push(Entry::byte(0x0005, 0));
     entries.push(Entry::rationals(0x0006, &[(760, 1)]));
     entries.push(Entry::rationals(0x0007, &[(13, 1), (20, 1), (30, 1)]));
@@ -22,7 +27,10 @@ fn full_gps() -> Vec<Entry> {
 }
 
 fn camera_and_date(date: &str) -> (Vec<Entry>, Vec<Entry>) {
-    let ifd0 = vec![Entry::ascii(0x010F, "TestCam"), Entry::ascii(0x0110, "Model X")];
+    let ifd0 = vec![
+        Entry::ascii(0x010F, "TestCam"),
+        Entry::ascii(0x0110, "Model X"),
+    ];
     let exif = vec![Entry::ascii(0x9003, date), Entry::ascii(0x9011, "-03:00")];
     (ifd0, exif)
 }
@@ -36,11 +44,21 @@ fn extracts_all_fields_from_a_complete_photo() {
     assert!((position.latitude + 23.55).abs() < 1e-6);
     assert!((position.longitude + 46.633333).abs() < 1e-5);
     assert_eq!(position.altitude_meters, Some(760.0));
-    assert_eq!(metadata.captured_at_local.unwrap().value, "2024-05-01T10:20:30");
+    assert_eq!(
+        metadata.captured_at_local.unwrap().value,
+        "2024-05-01T10:20:30"
+    );
     assert_eq!(metadata.utc_offset.unwrap().value, "-03:00");
-    assert_eq!(metadata.gps_timestamp_utc.unwrap().value, "2024-05-01T13:20:30Z");
+    assert_eq!(
+        metadata.gps_timestamp_utc.unwrap().value,
+        "2024-05-01T13:20:30Z"
+    );
     assert_eq!(metadata.camera_make.unwrap().value, "TestCam");
-    assert!(result.warnings.is_empty(), "unexpected warnings: {:?}", result.warnings);
+    assert!(
+        result.warnings.is_empty(),
+        "unexpected warnings: {:?}",
+        result.warnings
+    );
 }
 
 #[test]
@@ -53,7 +71,12 @@ fn photo_without_gps_warns_but_keeps_the_date() {
 
 #[test]
 fn zero_denominator_coordinates_are_rejected_not_exposed() {
-    let gps = gps_entries([(23, 0), (33, 1), (0, 1)], "S", [(46, 1), (38, 1), (0, 1)], "W");
+    let gps = gps_entries(
+        [(23, 0), (33, 1), (0, 1)],
+        "S",
+        [(46, 1), (38, 1), (0, 1)],
+        "W",
+    );
     let (ifd0, exif) = camera_and_date("2024:05:01 10:20:30");
     let result = extract_from_jpeg(&build_jpeg(ifd0, exif, gps));
     assert!(result.metadata.unwrap().gps_position.is_none());
@@ -62,7 +85,12 @@ fn zero_denominator_coordinates_are_rejected_not_exposed() {
 
 #[test]
 fn out_of_range_latitude_is_rejected() {
-    let gps = gps_entries([(95, 1), (0, 1), (0, 1)], "N", [(46, 1), (38, 1), (0, 1)], "W");
+    let gps = gps_entries(
+        [(95, 1), (0, 1), (0, 1)],
+        "N",
+        [(46, 1), (38, 1), (0, 1)],
+        "W",
+    );
     let (ifd0, exif) = camera_and_date("2024:05:01 10:20:30");
     let result = extract_from_jpeg(&build_jpeg(ifd0, exif, gps));
     assert!(result.warnings.contains(&Warning::InvalidGps));

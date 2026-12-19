@@ -1,65 +1,52 @@
-import { ExtractionService, type ExtractionSummary } from "../application/extractionService";
-import type { ExportFormat } from "../domain/photoMetadata";
-import { TauriExtractorGateway } from "../infrastructure/tauriExtractorGateway";
-import { describeUnknownError } from "./messages";
-import { renderResultsTable } from "./resultsTable";
+import { PhotoService } from "../application/photoService";
+import { createDefaultSettings, DEFAULT_EXPORT_SETTINGS } from "../domain/stampSettings";
+import { TauriPhotoGateway } from "../infrastructure/tauriPhotoGateway";
+import type { AppContext } from "./appContext";
+import { bindBatchTab } from "./batchTab";
+import { bindDataTab, currentDateAndTime } from "./dataTab";
+import { byId } from "./dom";
+import { bindExportTab } from "./exportTab";
+import { bindPhotoControls, DEMO_FILE_NAME, showDemoPhoto } from "./photoControls";
+import { PreviewController } from "./previewController";
+import { bindStyleTab } from "./styleTab";
+import { bindTabs } from "./tabs";
+import { createToast } from "./toast";
 
-function getElement<T extends HTMLElement>(id: string): T {
-  const element = document.getElementById(id);
-  if (element === null) throw new Error("missing-element");
-  return element as T;
+function createContext(): AppContext {
+  const settings = { ...createDefaultSettings(), ...currentDateAndTime() };
+  const context: AppContext = {
+    settings,
+    exportSettings: { ...DEFAULT_EXPORT_SETTINGS },
+    session: { fileName: DEMO_FILE_NAME, isDemo: true, exif: null },
+    preview: new PreviewController(byId<HTMLCanvasElement>("previewCanvas"), () => settings),
+    service: new PhotoService(new TauriPhotoGateway()),
+    showToast: createToast(byId("toast")),
+    onChange: () => undefined,
+    onPhotoChange: () => undefined,
+  };
+  return context;
 }
 
-const service = new ExtractionService(new TauriExtractorGateway());
-const pickButton = getElement<HTMLButtonElement>("pick-button");
-const exportButtons = [getElement<HTMLButtonElement>("export-csv-button"), getElement<HTMLButtonElement>("export-json-button")];
-const statusLine = getElement<HTMLParagraphElement>("status");
-const resultsContainer = getElement<HTMLDivElement>("results-container");
-
-function showStatus(message: string, isError = false): void {
-  statusLine.textContent = message;
-  statusLine.classList.toggle("is-error", isError);
+function start(): void {
+  const context = createContext();
+  const dataTab = bindDataTab(context);
+  const exportTab = bindExportTab(context);
+  context.onChange = () => {
+    context.preview.render();
+    dataTab.updateOrigin();
+  };
+  context.onPhotoChange = () => {
+    dataTab.syncInputs();
+    dataTab.updateOrigin();
+    exportTab.refreshInfo();
+    context.preview.render();
+  };
+  bindTabs();
+  bindStyleTab(context);
+  bindPhotoControls(context);
+  bindBatchTab(context);
+  dataTab.syncInputs();
+  showDemoPhoto(context);
 }
 
-function summaryMessage(summary: ExtractionSummary): string {
-  return `${summary.total} foto(s): ${summary.withDate} com data, ${summary.withGps} com GPS, ${summary.failed} com erro.`;
-}
-
-function setBusy(isBusy: boolean, canExport: boolean): void {
-  pickButton.disabled = isBusy;
-  for (const button of exportButtons) button.disabled = isBusy || !canExport;
-}
-
-let hasResults = false;
-
-async function handlePick(): Promise<void> {
-  setBusy(true, hasResults);
-  try {
-    const summary = await service.pickAndExtract();
-    if (summary.total > 0) {
-      hasResults = true;
-      renderResultsTable(resultsContainer, summary.results);
-      showStatus(summaryMessage(summary));
-    }
-  } catch (error) {
-    showStatus(describeUnknownError(error), true);
-  } finally {
-    setBusy(false, hasResults);
-  }
-}
-
-async function handleExport(format: ExportFormat): Promise<void> {
-  setBusy(true, hasResults);
-  try {
-    const wasSaved = await service.exportResults(format);
-    if (wasSaved) showStatus(`Exportação ${format.toUpperCase()} concluída.`);
-  } catch (error) {
-    showStatus(describeUnknownError(error), true);
-  } finally {
-    setBusy(false, hasResults);
-  }
-}
-
-pickButton.addEventListener("click", () => void handlePick());
-getElement("export-csv-button").addEventListener("click", () => void handleExport("csv"));
-getElement("export-json-button").addEventListener("click", () => void handleExport("json"));
+start();

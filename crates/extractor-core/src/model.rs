@@ -16,7 +16,10 @@ pub struct Sourced<T> {
 
 impl<T> Sourced<T> {
     pub fn from_exif(value: T) -> Self {
-        Self { value, source: FieldSource::Exif }
+        Self {
+            value,
+            source: FieldSource::Exif,
+        }
     }
 }
 

@@ -1,12 +1,13 @@
-import { formatAltitude, formatCamera, formatCoordinates, formatLocalDateTime, formatText } from "../domain/formatters";
+import { formatCoordinates, formatLocalDateTime } from "../domain/formatters";
 import type { ItemResult } from "../domain/photoMetadata";
 import { describeErrorCode, describeWarning } from "./messages";
 
-const COLUMNS = ["Arquivo", "Data/hora local", "Fuso", "GPS (UTC)", "Coordenadas", "Altitude", "Câmera", "Avisos"];
+const COLUMNS = ["Arquivo", "Data/hora", "Coordenadas", "Avisos"];
 
 function createCell(text: string): HTMLTableCellElement {
   const cell = document.createElement("td");
   cell.textContent = text;
+  cell.title = text;
   return cell;
 }
 
@@ -24,17 +25,11 @@ function createHeader(): HTMLTableSectionElement {
 
 function buildCells(item: ItemResult): string[] {
   const metadata = item.metadata;
-  if (metadata === null) {
-    return [item.fileName, ...Array(COLUMNS.length - 2).fill("—"), describeErrorCode(item.errorCode ?? "")];
-  }
+  if (metadata === null) return [item.fileName, "—", "—", describeErrorCode(item.errorCode ?? "")];
   return [
     item.fileName,
     formatLocalDateTime(metadata.capturedAtLocal),
-    formatText(metadata.utcOffset),
-    formatText(metadata.gpsTimestampUtc),
     formatCoordinates(metadata.gpsPosition),
-    formatAltitude(metadata.gpsPosition),
-    formatCamera(metadata),
     item.warnings.map(describeWarning).join(" "),
   ];
 }
@@ -47,7 +42,7 @@ function createRow(item: ItemResult): HTMLTableRowElement {
 }
 
 /** Every value goes through `textContent`, so file-controlled text can never become markup. */
-export function renderResultsTable(container: HTMLElement, results: ItemResult[]): void {
+export function renderResultsTable(container: HTMLElement, results: readonly ItemResult[]): void {
   container.replaceChildren();
   if (results.length === 0) return;
   const table = document.createElement("table");

@@ -1,13 +1,19 @@
 import type { WarningCode } from "../domain/photoMetadata";
+import { errorCodeOf } from "../application/errorCode";
 
 const ERROR_MESSAGES: Record<string, string> = {
   "file-unreadable": "Não foi possível ler o arquivo.",
   "file-too-large": "Arquivo maior que 25 MB.",
-  "file-empty": "Arquivo vazio.",
+  "file-empty": "Arquivo vazio ou ilegível.",
   "unsupported-format": "Formato não suportado.",
   "exif-corrupted": "Metadados EXIF corrompidos.",
-  "export-failed": "Não foi possível gravar o arquivo exportado.",
+  "image-too-large": "Imagem com mais de 80 megapixels.",
+  "image-decode-failed": "Não foi possível abrir esta imagem.",
+  "encode-failed": "Erro ao gerar imagem.",
+  "export-failed": "Não foi possível gravar o arquivo.",
   "batch-too-large": "Selecione no máximo 200 fotos por vez.",
+  "no-output-folder": "Escolha primeiro a pasta de destino.",
+  "invalid-request": "Pedido inválido.",
   "invalid-response": "Resposta inesperada do aplicativo.",
 };
 
@@ -31,8 +37,7 @@ export function describeWarning(code: WarningCode): string {
   return WARNING_MESSAGES[code];
 }
 
-/** Commands reject with `{ code }`; anything else becomes a generic message. */
+/** Nothing but a known code ever reaches the screen: never paths, never system messages. */
 export function describeUnknownError(error: unknown): string {
-  const code = typeof error === "object" && error !== null ? (error as { code?: unknown }).code : undefined;
-  return typeof code === "string" ? describeErrorCode(code) : GENERIC_ERROR;
+  return describeErrorCode(errorCodeOf(error));
 }

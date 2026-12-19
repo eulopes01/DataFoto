@@ -12,7 +12,14 @@ pub struct CivilDateTime {
 }
 
 impl CivilDateTime {
-    pub fn new(year: i32, month: u32, day: u32, hour: u32, minute: u32, second: u32) -> Option<Self> {
+    pub fn new(
+        year: i32,
+        month: u32,
+        day: u32,
+        hour: u32,
+        minute: u32,
+        second: u32,
+    ) -> Option<Self> {
         let is_valid = (MIN_YEAR..=MAX_YEAR).contains(&year)
             && (1..=12).contains(&month)
             && day >= 1
@@ -20,7 +27,14 @@ impl CivilDateTime {
             && hour < 24
             && minute < 60
             && second < 60;
-        is_valid.then_some(Self { year, month, day, hour, minute, second })
+        is_valid.then_some(Self {
+            year,
+            month,
+            day,
+            hour,
+            minute,
+            second,
+        })
     }
 
     /// Parses the EXIF format `YYYY:MM:DD HH:MM:SS`.
@@ -40,7 +54,8 @@ impl CivilDateTime {
 
     /// Builds a UTC timestamp from the EXIF `GPSDateStamp` text and the three `GPSTimeStamp` values.
     pub fn from_gps(date_stamp: &str, hour: f64, minute: f64, second: f64) -> Option<Self> {
-        let (year, month, day) = parse_date_stamp(date_stamp.trim_matches(|c: char| c == '\0' || c.is_whitespace()))?;
+        let (year, month, day) =
+            parse_date_stamp(date_stamp.trim_matches(|c: char| c == '\0' || c.is_whitespace()))?;
         let [hour, minute, second] = [hour, minute, second].map(whole_seconds_part);
         Self::new(year, month, day, hour?, minute?, second?)
     }
@@ -126,7 +141,15 @@ pub fn parse_utc_offset(text: &str) -> Option<(String, i32)> {
         return None;
     }
     let seconds = sign * (hours * 3600 + minutes * 60) as i32;
-    Some((format!("{}{:02}:{:02}", if sign < 0 { '-' } else { '+' }, hours, minutes), seconds))
+    Some((
+        format!(
+            "{}{:02}:{:02}",
+            if sign < 0 { '-' } else { '+' },
+            hours,
+            minutes
+        ),
+        seconds,
+    ))
 }
 
 #[cfg(test)]
@@ -146,8 +169,20 @@ mod tests {
 
     #[test]
     fn rejects_placeholder_and_malformed_dates() {
-        for text in ["0000:00:00 00:00:00", "2024:13:01 10:00:00", "2023:02:29 10:00:00", "2024-05-01 10:00:00", "2024:05:01 25:00:00", "2024:05:01", "", "2024:05:01 10:00:00 extra"] {
-            assert!(CivilDateTime::parse_exif(text).is_none(), "should reject {text:?}");
+        for text in [
+            "0000:00:00 00:00:00",
+            "2024:13:01 10:00:00",
+            "2023:02:29 10:00:00",
+            "2024-05-01 10:00:00",
+            "2024:05:01 25:00:00",
+            "2024:05:01",
+            "",
+            "2024:05:01 10:00:00 extra",
+        ] {
+            assert!(
+                CivilDateTime::parse_exif(text).is_none(),
+                "should reject {text:?}"
+            );
         }
     }
 
@@ -178,8 +213,14 @@ mod tests {
 
     #[test]
     fn parses_utc_offsets() {
-        assert_eq!(parse_utc_offset("-03:00"), Some(("-03:00".to_string(), -10_800)));
-        assert_eq!(parse_utc_offset("+05:30"), Some(("+05:30".to_string(), 19_800)));
+        assert_eq!(
+            parse_utc_offset("-03:00"),
+            Some(("-03:00".to_string(), -10_800))
+        );
+        assert_eq!(
+            parse_utc_offset("+05:30"),
+            Some(("+05:30".to_string(), 19_800))
+        );
         assert!(parse_utc_offset("03:00").is_none());
         assert!(parse_utc_offset("+25:00").is_none());
         assert!(parse_utc_offset("+02:75").is_none());

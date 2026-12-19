@@ -10,6 +10,9 @@ pub enum ExtractionError {
     ExifCorrupted,
     ExportFailed,
     BatchTooLarge,
+    NoOutputFolder,
+    InvalidRequest,
+    ImageTooLarge,
 }
 
 impl ExtractionError {
@@ -22,6 +25,9 @@ impl ExtractionError {
             Self::ExifCorrupted => "exif-corrupted",
             Self::ExportFailed => "export-failed",
             Self::BatchTooLarge => "batch-too-large",
+            Self::NoOutputFolder => "no-output-folder",
+            Self::InvalidRequest => "invalid-request",
+            Self::ImageTooLarge => "image-too-large",
         }
     }
 }

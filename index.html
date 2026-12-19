@@ -1,25 +1,396 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Photo Data Extractor</title>
-    <link rel="stylesheet" href="/src/ui/styles.css" />
-  </head>
-  <body>
-    <main>
-      <header>
-        <h1>Photo Data Extractor</h1>
-        <p class="subtitle">Lê data, hora, coordenadas e câmera dos metadados EXIF. Tudo é processado neste computador.</p>
-      </header>
-      <section class="toolbar" aria-label="Ações">
-        <button id="pick-button" type="button">Selecionar fotos</button>
-        <button id="export-csv-button" type="button" disabled>Exportar CSV</button>
-        <button id="export-json-button" type="button" disabled>Exportar JSON</button>
-      </section>
-      <p id="status" role="status" aria-live="polite"></p>
-      <div id="results-container"></div>
-    </main>
-    <script type="module" src="/src/ui/main.ts"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoStamp — Carimbo de Fotos</title>
+  <link rel="stylesheet" href="/src/ui/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+          <circle cx="12" cy="13" r="3"/>
+        </svg>
+      </div>
+      <span>GeoStamp</span>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn btn-sm" id="btnUploadTop">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Foto
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnExportTop">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Salvar
+      </button>
+    </div>
+  </header>
+
+  <input type="file" id="fileInput" accept="image/*" class="hidden-input" />
+  <input type="file" id="batchFileInput" accept="image/*" multiple class="hidden-input" />
+
+  <main class="workspace">
+    <!-- Preview Area -->
+    <section class="preview-pane" aria-label="Visualização da foto">
+      <div class="canvas-stage">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+      <div class="preview-toolbar">
+        <div class="preview-meta">
+          <span id="metaResolution">1280 × 854 px</span>
+          <span>•</span>
+          <span id="metaSourceLabel">Imagem demo</span>
+        </div>
+        <div class="preview-actions">
+          <button type="button" class="btn btn-sm" id="btnChangePhoto">Trocar foto</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnResetDemo" title="Voltar para imagem de exemplo">Remover</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Area -->
+    <aside class="controls-pane">
+      <nav class="tabs" role="tablist" aria-label="Controles">
+        <button type="button" class="tab-btn active" data-tab="dados" role="tab" aria-selected="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          Dados
+        </button>
+        <button type="button" class="tab-btn" data-tab="estilo" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Estilo
+        </button>
+        <button type="button" class="tab-btn" data-tab="exportar" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar
+        </button>
+        <button type="button" class="tab-btn" data-tab="lote" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          Lote
+        </button>
+      </nav>
+
+      <div class="tab-content-scroll">
+        <!-- TAB: DADOS -->
+        <div class="tab-panel active" id="tab-dados">
+          <div class="origin-note" id="dataOriginNote" role="status">Dados informados manualmente.</div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Campos visíveis</span>
+            </div>
+            <div class="toggle-list">
+              <button type="button" class="chip-toggle active" data-toggle="showDate"><span class="chip-dot"></span>Data</button>
+              <button type="button" class="chip-toggle active" data-toggle="showWeekday"><span class="chip-dot"></span>Dia</button>
+              <button type="button" class="chip-toggle active" data-toggle="showTime"><span class="chip-dot"></span>Hora</button>
+              <button type="button" class="chip-toggle active" data-toggle="showCoords"><span class="chip-dot"></span>GPS</button>
+              <button type="button" class="chip-toggle active" data-toggle="showLocation"><span class="chip-dot"></span>Local</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Data e hora</span>
+              <button type="button" class="btn btn-sm" id="btnNow">Agora</button>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="inputDate">Data</label>
+                <input type="date" id="inputDate" />
+              </div>
+              <div class="field">
+                <label for="inputTime">Hora</label>
+                <input type="time" id="inputTime" step="1" />
+              </div>
+            </div>
+            <div class="row-between">
+              <span class="helper-text">Dia da semana</span>
+              <span class="weekday-pill" id="weekdayPreview">Sexta-feira</span>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="selectDateFormat">Formato da data</label>
+                <select id="selectDateFormat">
+                  <option value="dmy">DD/MM/AAAA</option>
+                  <option value="dmmmy">DD MMM AAAA</option>
+                  <option value="ymd">AAAA-MM-DD</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="selectTimeFormat">Formato da hora</label>
+                <select id="selectTimeFormat">
+                  <option value="24h">24h (HH:MM)</option>
+                  <option value="24hs">24h + seg</option>
+                  <option value="12h">12h (AM/PM)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Coordenadas GPS</span>
+              <button type="button" class="btn btn-sm" id="btnGps">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="7"/>
+                  <circle cx="12" cy="12" r="2"/>
+                  <line x1="12" y1="2" x2="12" y2="5"/>
+                  <line x1="12" y1="19" x2="12" y2="22"/>
+                  <line x1="2" y1="12" x2="5" y2="12"/>
+                  <line x1="19" y1="12" x2="22" y2="12"/>
+                </svg>
+                Usar meu GPS
+              </button>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="inputLat">Latitude</label>
+                <input type="text" id="inputLat" class="mono-input" inputmode="decimal" placeholder="-23.5235" />
+              </div>
+              <div class="field">
+                <label for="inputLon">Longitude</label>
+                <input type="text" id="inputLon" class="mono-input" inputmode="decimal" placeholder="-46.8407" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Formato das coordenadas</label>
+              <div class="segmented" id="coordFormatSeg">
+                <button type="button" class="seg-btn active" data-value="dec">Decimal</button>
+                <button type="button" class="seg-btn" data-value="dms">GMS (graus)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Local ou nota curta</span>
+            </div>
+            <div class="field">
+              <input type="text" id="inputLocation" placeholder="Ex.: Carapicuíba - SP" maxlength="64" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: ESTILO -->
+        <div class="tab-panel" id="tab-estilo">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Posição na foto</span>
+            </div>
+            <div class="corner-grid" id="cornerGrid">
+              <button type="button" class="corner-btn" data-pos="tl">
+                <span>Sup. Esquerdo</span>
+                <span class="corner-indicator tl"></span>
+              </button>
+              <button type="button" class="corner-btn" data-pos="tr">
+                <span>Sup. Direito</span>
+                <span class="corner-indicator tr"></span>
+              </button>
+              <button type="button" class="corner-btn active" data-pos="bl">
+                <span>Inf. Esquerdo</span>
+                <span class="corner-indicator bl"></span>
+              </button>
+              <button type="button" class="corner-btn" data-pos="br">
+                <span>Inf. Direito</span>
+                <span class="corner-indicator br"></span>
+              </button>
+            </div>
+            <div class="field">
+              <label>Alinhamento do texto</label>
+              <div class="segmented" id="alignSeg">
+                <button type="button" class="seg-btn active" data-value="auto">Auto</button>
+                <button type="button" class="seg-btn" data-value="left">Esq.</button>
+                <button type="button" class="seg-btn" data-value="center">Centro</button>
+                <button type="button" class="seg-btn" data-value="right">Dir.</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Aparência do carimbo</span>
+            </div>
+            <div class="field">
+              <label for="selectBgStyle">Fundo</label>
+              <select id="selectBgStyle">
+                <option value="shadow">Sem fundo (sombra limpa)</option>
+                <option value="band">Faixa escura translúcida</option>
+                <option value="card">Cartão fosco escuro</option>
+                <option value="camera">Câmera clássica (âmbar)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="selectFont">Fonte</label>
+              <select id="selectFont">
+                <option value="sans">Sans limpa (Inter)</option>
+                <option value="mono">Monoespaçada técnica</option>
+                <option value="classic">Clássica de câmera</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Cor do texto</label>
+              <div class="swatch-row" id="colorSwatches">
+                <button type="button" class="swatch active" data-color="#F8FAFC" title="Branco"></button>
+                <button type="button" class="swatch" data-color="#FFB020" title="Âmbar clássico"></button>
+                <button type="button" class="swatch" data-color="#FDE047" title="Amarelo"></button>
+                <button type="button" class="swatch" data-color="#4ADE80" title="Verde terminal"></button>
+                <button type="button" class="swatch" data-color="#111827" title="Preto"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Ajustes finos</span>
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>Tamanho do texto</span>
+                <span class="slider-val" id="valFontSize">100%</span>
+              </div>
+              <input type="range" id="rangeFontSize" min="60" max="170" value="100" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>Margem da borda</span>
+                <span class="slider-val" id="valMargin">3.5%</span>
+              </div>
+              <input type="range" id="rangeMargin" min="1" max="10" step="0.5" value="3.5" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>Opacidade</span>
+                <span class="slider-val" id="valOpacity">92%</span>
+              </div>
+              <input type="range" id="rangeOpacity" min="35" max="100" value="92" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: EXPORTAR -->
+        <div class="tab-panel" id="tab-exportar">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Configurações de saída</span>
+            </div>
+            <div class="field">
+              <label>Formato do arquivo</label>
+              <div class="segmented" id="exportFormatSeg">
+                <button type="button" class="seg-btn active" data-value="image/jpeg">JPEG</button>
+                <button type="button" class="seg-btn" data-value="image/png">PNG</button>
+              </div>
+            </div>
+            <div class="slider-row" id="jpegQualityRow">
+              <div class="slider-head">
+                <span>Qualidade JPEG</span>
+                <span class="slider-val" id="valQuality">92%</span>
+              </div>
+              <input type="range" id="rangeQuality" min="60" max="100" value="92" />
+            </div>
+            <div>
+              <div class="info-row">
+                <span class="info-label">Resolução real</span>
+                <span class="info-value" id="exportResInfo">1280 × 854 px</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Origem</span>
+                <span class="info-value" id="exportNameInfo">foto-demo.jpg</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <button type="button" class="btn btn-primary btn-block" id="btnDownloadMain">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Baixar imagem
+            </button>
+            <button type="button" class="btn btn-block" id="btnShare">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              </svg>
+              Compartilhar
+            </button>
+            <span class="helper-text helper-center">
+              Processamento 100% local no seu navegador. Nenhuma foto é enviada para servidores.
+            </span>
+          </div>
+        </div>
+
+        <!-- TAB: LOTE -->
+        <div class="tab-panel" id="tab-lote">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Fotos do lote</span>
+              <button type="button" class="btn btn-sm" id="btnBatchPick">Selecionar fotos</button>
+            </div>
+            <span class="helper-text">Até 200 fotos de até 25 MB. A data e o GPS de cada foto vêm do próprio EXIF.</span>
+            <div class="hidden" id="batchProgressBox">
+              <div class="slider-head">
+                <span id="batchProgressText">0 / 0</span>
+                <button type="button" class="btn btn-sm btn-ghost" id="btnBatchCancel">Cancelar</button>
+              </div>
+              <progress id="batchProgress" max="100" value="0"></progress>
+            </div>
+            <span class="helper-text" id="batchSummary" role="status" aria-live="polite"></span>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Resultado</span>
+            </div>
+            <div class="batch-results" id="batchResults"></div>
+          </div>
+
+          <div class="card">
+            <button type="button" class="btn btn-primary btn-block" id="btnBatchStamp" disabled>Carimbar todas e salvar em uma pasta</button>
+            <div class="field-grid">
+              <button type="button" class="btn" id="btnBatchCsv" disabled>Exportar CSV</button>
+              <button type="button" class="btn" id="btnBatchJson" disabled>Exportar JSON</button>
+            </div>
+            <span class="helper-text">O estilo é o da aba Estilo. Data ou GPS ausentes no EXIF ficam fora do carimbo. O texto de Local é o mesmo para todas as fotos.</span>
+            <ul class="failure-list" id="batchFailures"></ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/ui/main.ts"></script>
+</body>
 </html>

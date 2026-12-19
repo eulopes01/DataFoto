@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { MAX_BATCH_FILES } from "./limits";
+
 const fieldSourceSchema = z.enum(["exif", "ocr"]);
 
 const sourcedText = z.strictObject({ value: z.string(), source: fieldSourceSchema });
@@ -36,7 +38,7 @@ export const itemResultSchema = z.strictObject({
   warnings: z.array(warningSchema),
 });
 
-export const itemResultListSchema = z.array(itemResultSchema).max(200);
+export const itemResultListSchema = z.array(itemResultSchema).max(MAX_BATCH_FILES);
 
 export type ItemResult = z.infer<typeof itemResultSchema>;
 export type PhotoMetadata = z.infer<typeof photoMetadataSchema>;

@@ -2,7 +2,7 @@
 
 Desktop app (Tauri 2 + TypeScript + Rust, Windows 11 and Linux) that reads **date/time, GPS coordinates, altitude and camera** from the EXIF metadata of one or many photos, shows them in a table and exports CSV/JSON. Everything runs locally: no network access.
 
-**Stage 1 (this version):** EXIF. **Stage 2 (planned):** OCR for text printed on the image, as a fallback behind the same result model (`source: "ocr"` is already reserved).
+**Stage 1 (this version):** EXIF, with the GeoStamp interface (stamp date, weekday, time, GPS and a place note onto the photo; one photo or a batch). **Stage 2 (planned):** OCR for text printed on the image, as a fallback behind the same result model (`source: "ocr"` is already reserved).
 
 ## Setup
 - Node 20+ and Rust (stable). No environment variables are needed.
@@ -18,10 +18,13 @@ Desktop app (Tauri 2 + TypeScript + Rust, Windows 11 and Linux) that reads **dat
 - Front end: `npm test` (and `npm run typecheck`)
 - Regenerate the Rust↔TypeScript contract fixture: `UPDATE_CONTRACT=1 cargo test -p extractor-core --test contract`
 
+## Interface (GeoStamp)
+Four tabs: **Dados** (fields prefilled from EXIF; editing marks them as edited), **Estilo**, **Exportar** (JPEG/PNG, quality, save) and **Lote** (several photos: EXIF table, CSV/JSON export, and the same stamp style applied to all, each with its own EXIF data). In a batch, a photo without date is never stamped with a wrong value.
+
 ## Architecture
-- `crates/extractor-core` (pure Rust, no Tauri): `file_validator` (size cap, magic bytes), `exif_reader`, `coordinate_parser`, `datetime_parser`, `batch`, `export` (CSV/JSON), `file_writer` (atomic write).
-- `src-tauri`: two IPC commands only. The native dialogs are opened in Rust, so the WebView never sends file paths. The last results live in Rust, so exports never depend on data sent back by the WebView.
-- `src` (`domain → application → infrastructure`, plus `ui`): the UI validates every response with a strict `zod` schema and renders only through `textContent`.
+- `crates/extractor-core` (pure Rust, no Tauri): `file_validator` + `image_dimensions` (size, magic bytes, 80 MP cap read from the header), `exif_reader`, `coordinate_parser`, `datetime_parser`, `batch`, `export` (CSV/JSON), `file_names`, `image_output`, `file_writer` (atomic write, never overwrites).
+- `src-tauri`: thin IPC shell. Photos arrive as a raw binary body; native dialogs are opened in Rust, so the WebView never sends file paths. Last results live in Rust, so exports never depend on data sent back by the WebView.
+- `src` (`domain → application → infrastructure`, plus `ui`): every Rust response is validated with a strict `zod` schema; text is rendered only through `textContent`; the stamp is drawn on a `<canvas>`. The strict CSP forbids inline styles.
 
 ## Limits and notes
 - Up to 200 photos per batch, 25 MB per file. Supported: JPEG, PNG, TIFF, WebP, HEIC/HEIF/AVIF.
@@ -29,3 +32,5 @@ Desktop app (Tauri 2 + TypeScript + Rust, Windows 11 and Linux) that reads **dat
 - EXIF can be edited by anyone, so it is **not proof of authenticity**. Rows where local time and GPS time disagree are flagged `date-gps-mismatch`.
 - Messaging apps (WhatsApp, Instagram) strip EXIF; such photos show `no-exif-data`.
 - Exports contain GPS data: treat the files as sensitive.
+- Output files are JPEG/PNG named `<name>-geostamp.<ext>`, never overwritten (`-2`, `-3`, ...). Max 100 MB per output.
+- Known limitations: the Share button appears only if the WebView supports `navigator.share`; "use my GPS" depends on the WebView/OS; Inter/JetBrains Mono are not bundled (system fallback); HEIC EXIF is read but the WebView may not decode it for stamping; the weekday is omitted when the date is invalid; Windows is untested; the icon is provisional.

@@ -2,8 +2,8 @@ use std::io::Cursor;
 
 use exif::{Exif, In, Tag, Value};
 
-use crate::coordinate_parser::{dms_to_decimal, validate_altitude, Axis};
-use crate::datetime_parser::{parse_utc_offset, CivilDateTime};
+use crate::coordinate_parser::{Axis, dms_to_decimal, validate_altitude};
+use crate::datetime_parser::{CivilDateTime, parse_utc_offset};
 use crate::errors::ExtractionError;
 use crate::model::{GpsPosition, PhotoMetadata, Sourced, Warning};
 
@@ -38,7 +38,13 @@ fn build_outcome(exif: &Exif) -> ExifReadOutcome {
     let gps_time = read_gps_timestamp(exif);
     let gps_position = read_gps_position(exif, &mut warnings);
     let offset_seconds = offset.as_ref().map(|(_, seconds)| *seconds);
-    add_consistency_warnings(&mut warnings, captured_at, offset_seconds, gps_time, gps_position.is_some());
+    add_consistency_warnings(
+        &mut warnings,
+        captured_at,
+        offset_seconds,
+        gps_time,
+        gps_position.is_some(),
+    );
     let metadata = PhotoMetadata {
         captured_at_local: captured_at.map(|date| Sourced::from_exif(date.to_iso_local())),
         utc_offset: offset.map(|(text, _)| Sourced::from_exif(text)),
@@ -69,7 +75,8 @@ fn add_consistency_warnings(
 }
 
 fn read_captured_at(exif: &Exif, warnings: &mut Vec<Warning>) -> Option<CivilDateTime> {
-    let raw = read_raw_text(exif, Tag::DateTimeOriginal).or_else(|| read_raw_text(exif, Tag::DateTime));
+    let raw =
+        read_raw_text(exif, Tag::DateTimeOriginal).or_else(|| read_raw_text(exif, Tag::DateTime));
     let Some(raw) = raw else {
         warnings.push(Warning::MissingDate);
         return None;
@@ -82,7 +89,8 @@ fn read_captured_at(exif: &Exif, warnings: &mut Vec<Warning>) -> Option<CivilDat
 }
 
 fn read_utc_offset(exif: &Exif) -> Option<(String, i32)> {
-    let raw = read_raw_text(exif, Tag::OffsetTimeOriginal).or_else(|| read_raw_text(exif, Tag::OffsetTime))?;
+    let raw = read_raw_text(exif, Tag::OffsetTimeOriginal)
+        .or_else(|| read_raw_text(exif, Tag::OffsetTime))?;
     parse_utc_offset(&raw)
 }
 
@@ -102,12 +110,21 @@ fn read_gps_position(exif: &Exif, warnings: &mut Vec<Warning>) -> Option<GpsPosi
         return None;
     }
     let latitude = read_coordinate(exif, Tag::GPSLatitude, Tag::GPSLatitudeRef, Axis::Latitude);
-    let longitude = read_coordinate(exif, Tag::GPSLongitude, Tag::GPSLongitudeRef, Axis::Longitude);
+    let longitude = read_coordinate(
+        exif,
+        Tag::GPSLongitude,
+        Tag::GPSLongitudeRef,
+        Axis::Longitude,
+    );
     let (Some(latitude), Some(longitude)) = (latitude, longitude) else {
         warnings.push(Warning::InvalidGps);
         return None;
     };
-    Some(GpsPosition { latitude, longitude, altitude_meters: read_altitude(exif) })
+    Some(GpsPosition {
+        latitude,
+        longitude,
+        altitude_meters: read_altitude(exif),
+    })
 }
 
 fn read_coordinate(exif: &Exif, value_tag: Tag, reference_tag: Tag, axis: Axis) -> Option<f64> {
@@ -137,7 +154,9 @@ fn read_rationals(exif: &Exif, tag: Tag) -> Option<Vec<f64>> {
 
 fn read_raw_text(exif: &Exif, tag: Tag) -> Option<String> {
     match &exif.get_field(tag, In::PRIMARY)?.value {
-        Value::Ascii(values) => values.first().map(|bytes| String::from_utf8_lossy(bytes).into_owned()),
+        Value::Ascii(values) => values
+            .first()
+            .map(|bytes| String::from_utf8_lossy(bytes).into_owned()),
         _ => None,
     }
 }
@@ -154,12 +173,20 @@ fn read_text(exif: &Exif, tag: Tag) -> Option<String> {
 }
 
 /// Flags photos whose local time and GPS UTC time differ by more than any real timezone could.
-fn dates_disagree(local: Option<CivilDateTime>, offset_seconds: Option<i32>, gps: Option<CivilDateTime>) -> bool {
+fn dates_disagree(
+    local: Option<CivilDateTime>,
+    offset_seconds: Option<i32>,
+    gps: Option<CivilDateTime>,
+) -> bool {
     let (Some(local), Some(gps)) = (local, gps) else {
         return false;
     };
     let local_as_utc = local.epoch_seconds() - i64::from(offset_seconds.unwrap_or(0));
-    let allowed_span = if offset_seconds.is_some() { 3600 } else { MAX_TIMEZONE_SPAN_SECONDS };
+    let allowed_span = if offset_seconds.is_some() {
+        3600
+    } else {
+        MAX_TIMEZONE_SPAN_SECONDS
+    };
     (local_as_utc - gps.epoch_seconds()).abs() > allowed_span
 }
 
@@ -194,7 +221,11 @@ mod tests {
 
     #[test]
     fn missing_values_never_disagree() {
-        assert!(!dates_disagree(None, None, Some(date("2024:05:01 10:20:30"))));
+        assert!(!dates_disagree(
+            None,
+            None,
+            Some(date("2024:05:01 10:20:30"))
+        ));
     }
 
     #[test]
@@ -209,7 +240,9 @@ mod tests {
 
     #[test]
     fn garbage_bytes_never_panic() {
-        let garbage = [0xFF, 0xD8, 0xFF, 0xE1, 0x00, 0x08, b'E', b'x', b'i', b'f', 0, 0];
+        let garbage = [
+            0xFF, 0xD8, 0xFF, 0xE1, 0x00, 0x08, b'E', b'x', b'i', b'f', 0, 0,
+        ];
         let _ = read_exif_metadata(&garbage);
     }
 }

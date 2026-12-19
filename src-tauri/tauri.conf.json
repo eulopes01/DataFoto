@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Photo Data Extractor",
+  "productName": "DataFoto",
   "version": "0.1.0",
   "identifier": "dev.photodataextractor.app",
   "build": {
@@ -12,7 +12,15 @@
   "app": {
     "withGlobalTauri": false,
     "windows": [
-      { "label": "main", "title": "Photo Data Extractor", "width": 1100, "height": 700, "minWidth": 720, "minHeight": 480, "dragDropEnabled": false }
+      {
+        "label": "main",
+        "title": "GeoStamp",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 360,
+        "minHeight": 480,
+        "dragDropEnabled": false
+      }
     ],
     "security": {
       "freezePrototype": true,
@@ -22,6 +30,8 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "icon": ["icons/icon.png"]
+    "icon": [
+      "icons/icon.png"
+    ]
   }
 }
