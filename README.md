@@ -1,4 +1,6 @@
-# Photo Data Extractor
+<p align="center"><img src="docs/logo.png" alt="DataFoto" width="220"></p>
+
+# DataFoto (Photo Data Extractor)
 
 Desktop app (Tauri 2 + TypeScript + Rust, Windows 11 and Linux) that reads **date/time, GPS coordinates, altitude and camera** from the EXIF metadata of one or many photos, shows them in a table and exports CSV/JSON. Everything runs locally: no network access.
 
@@ -19,6 +21,8 @@ Desktop app (Tauri 2 + TypeScript + Rust, Windows 11 and Linux) that reads **dat
 - Regenerate the Rust↔TypeScript contract fixture: `UPDATE_CONTRACT=1 cargo test -p extractor-core --test contract`
 
 ## Interface (GeoStamp)
+Light and dark themes: the button in the header switches between them. Without a saved choice the app follows the system setting (dark if it gives none). Colors live in CSS variables in `src/ui/styles.css`; the logo has a light and a dark variant in `public/`.
+
 Four tabs: **Dados** (fields prefilled from EXIF; editing marks them as edited), **Estilo**, **Exportar** (JPEG/PNG, quality, save) and **Lote** (several photos: EXIF table, CSV/JSON export, and the same stamp style applied to all, each with its own EXIF data). In a batch, a photo without date is never stamped with a wrong value.
 
 ## Architecture

@@ -11,6 +11,7 @@ import { bindPhotoControls, DEMO_FILE_NAME, showDemoPhoto } from "./photoControl
 import { PreviewController } from "./previewController";
 import { bindStyleTab } from "./styleTab";
 import { bindTabs } from "./tabs";
+import { bindThemeSwitch } from "./themeSwitch";
 import { createToast } from "./toast";
 
 function createContext(): AppContext {
@@ -44,6 +45,7 @@ function start(): void {
     exportTab.refreshInfo();
     context.preview.render();
   };
+  bindThemeSwitch();
   bindTabs();
   bindStyleTab(context);
   bindPhotoControls(context);
