@@ -2,6 +2,7 @@ use extractor_core::batch::extract_from_bytes;
 use extractor_core::errors::ExtractionError;
 use extractor_core::heif_decoder::decode_heif_message;
 use extractor_core::model::ItemResult;
+use extractor_core::stamp_payload::read;
 use tauri::ipc::{Request, Response};
 use tauri::State;
 
@@ -38,4 +39,15 @@ pub async fn decode_heif_photo(request: Request<'_>) -> Result<Response, Command
         .await
         .map_err(|_| ExtractionError::ImageDecodeFailed)??;
     Ok(Response::new(message))
+}
+
+/// Gives back the stamp data hidden in a photo this app saved, so the stamp can be edited.
+/// The answer is empty when the photo has none, or when what it has is damaged or belongs to another image.
+#[tauri::command]
+pub async fn read_stamp_payload(request: Request<'_>) -> Result<Response, CommandError> {
+    let image = raw_body(&request)?.to_vec();
+    let payload = tauri::async_runtime::spawn_blocking(move || read(&image))
+        .await
+        .map_err(|_| ExtractionError::InvalidStampData)?;
+    Ok(Response::new(payload.unwrap_or_default()))
 }

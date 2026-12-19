@@ -42,12 +42,19 @@ pub fn stamped_file_name(raw: &str, extension: &str) -> String {
         .collect();
     let base = base.trim_matches(|character: char| character == '.' || character == ' ');
     let base = if base.is_empty() { "photo" } else { base };
+    let base = base.strip_suffix(STAMPED_SUFFIX).filter(|rest| !rest.is_empty()).unwrap_or(base);
     format!("{base}{STAMPED_SUFFIX}.{extension}")
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reopening_a_stamped_photo_does_not_pile_up_suffixes() {
+        assert_eq!(stamped_file_name("beach-geostamp.jpg", "jpg"), "beach-geostamp.jpg");
+        assert_eq!(stamped_file_name("-geostamp.jpg", "jpg"), "-geostamp-geostamp.jpg");
+    }
 
     #[test]
     fn display_name_drops_directories_for_both_separators() {

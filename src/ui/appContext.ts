@@ -10,6 +10,8 @@ export interface PhotoSession {
   fileName: string;
   isDemo: boolean;
   exif: ExifStampFields | null;
+  /** The photo was saved by this app with its stamp data, so the stamp on the canvas can be edited. */
+  isRestoredStamp: boolean;
 }
 
 export interface AppContext {

@@ -1,4 +1,5 @@
 import { encodeCanvas } from "../infrastructure/imageFiles";
+import { createStampPayload } from "../infrastructure/stampPatch";
 import type { ExportMime } from "../domain/stampSettings";
 import type { AppContext } from "./appContext";
 import { bindRange, bindSegmented } from "./controlBinders";
@@ -19,10 +20,22 @@ async function encodeCurrentImage(context: AppContext): Promise<{ bytes: Uint8Ar
   return { bytes: await encodeCanvas(context.preview.canvas, mime, jpegQuality / 100), mime };
 }
 
+/** Without this data the saved photo still works; it just cannot have its stamp edited later. */
+async function createPayloadForSave(context: AppContext): Promise<Uint8Array | null> {
+  const source = context.preview.currentSource;
+  if (source === null) return null;
+  try {
+    return await createStampPayload(source, context.preview.width, context.preview.height, context.settings, context.exportSettings);
+  } catch {
+    return null;
+  }
+}
+
 async function saveCurrentImage(context: AppContext): Promise<void> {
   try {
     const { bytes } = await encodeCurrentImage(context);
-    if (await context.service.saveStamped(context.session.fileName, bytes)) context.showToast("Imagem salva!");
+    const payload = await createPayloadForSave(context);
+    if (await context.service.saveStamped(context.session.fileName, bytes, payload)) context.showToast("Imagem salva!");
   } catch (error) {
     context.showToast(describeUnknownError(error));
   }

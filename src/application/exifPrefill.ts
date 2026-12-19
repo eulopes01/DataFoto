@@ -10,7 +10,7 @@ export interface ExifStampFields {
   lon: string;
 }
 
-export type DataOrigin = "exif" | "exif-edited" | "manual";
+export type DataOrigin = "exif" | "exif-edited" | "manual" | "restored-stamp";
 
 const LOCAL_DATE_TIME = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})$/;
 const COORDINATE_DECIMALS = 5;
@@ -53,7 +53,8 @@ export function applyExifFields(settings: StampSettings, fields: ExifStampFields
 }
 
 /** Tells the user whether what will be stamped still matches the photo's EXIF. */
-export function describeDataOrigin(settings: StampSettings, exif: ExifStampFields | null): DataOrigin {
+export function describeDataOrigin(settings: StampSettings, exif: ExifStampFields | null, isRestoredStamp = false): DataOrigin {
+  if (isRestoredStamp) return "restored-stamp";
   if (exif === null || (!hasDate(exif) && !hasGps(exif))) return "manual";
   const isSame = settings.date === exif.date && settings.time === exif.time && settings.lat === exif.lat && settings.lon === exif.lon;
   return isSame ? "exif" : "exif-edited";

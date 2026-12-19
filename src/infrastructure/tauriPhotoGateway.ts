@@ -18,6 +18,15 @@ function sendBytes(command: string, bytes: Uint8Array, headers: Record<string, s
   return invoke<unknown>(command, bytes, { headers });
 }
 
+/** With stamp data the body is the data followed by the image, and a header says where the image starts. */
+function sendImage(command: string, image: Uint8Array, payload: Uint8Array | null, headers: Record<string, string>): Promise<unknown> {
+  if (payload === null || payload.length === 0) return sendBytes(command, image, headers);
+  const body = new Uint8Array(payload.length + image.length);
+  body.set(payload, 0);
+  body.set(image, payload.length);
+  return sendBytes(command, body, { ...headers, "x-payload-length": String(payload.length) });
+}
+
 /** Photos go as a raw binary body, never as a JSON array of numbers. */
 export class TauriPhotoGateway implements PhotoGateway {
   extractExif(fileName: string, bytes: Uint8Array): Promise<unknown> {
@@ -36,15 +45,19 @@ export class TauriPhotoGateway implements PhotoGateway {
     return invoke<unknown>("export_last_results", { format });
   }
 
-  saveStampedImage(fileName: string, bytes: Uint8Array): Promise<unknown> {
-    return sendBytes("save_stamped_image", bytes, { "x-file-name": encodeName(fileName) });
+  readStampPayload(bytes: Uint8Array): Promise<unknown> {
+    return sendBytes("read_stamp_payload", bytes, {});
+  }
+
+  saveStampedImage(fileName: string, bytes: Uint8Array, payload: Uint8Array | null): Promise<unknown> {
+    return sendImage("save_stamped_image", bytes, payload, { "x-file-name": encodeName(fileName) });
   }
 
   chooseOutputFolder(): Promise<unknown> {
     return invoke<unknown>("choose_output_folder");
   }
 
-  saveStampedImageInFolder(fileName: string, bytes: Uint8Array): Promise<unknown> {
-    return sendBytes("save_stamped_image_in_folder", bytes, { "x-file-name": encodeName(fileName) });
+  saveStampedImageInFolder(fileName: string, bytes: Uint8Array, payload: Uint8Array | null): Promise<unknown> {
+    return sendImage("save_stamped_image_in_folder", bytes, payload, { "x-file-name": encodeName(fileName) });
   }
 }

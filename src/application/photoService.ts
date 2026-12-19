@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { itemResultSchema, type ExportFormat, type ItemResult } from "../domain/photoMetadata";
 import { InvalidResponseError } from "./errorCode";
+import { decodePayload, type StampPayload } from "./stampPayload";
 import type { PhotoGateway } from "./photoGateway";
 
 function parseOrThrow<T>(schema: z.ZodType<T>, payload: unknown): T {
@@ -31,15 +32,26 @@ export class PhotoService {
     return parseOrThrow(z.boolean(), await this.gateway.exportLastResults(format));
   }
 
-  async saveStamped(fileName: string, bytes: Uint8Array): Promise<boolean> {
-    return parseOrThrow(z.boolean(), await this.gateway.saveStampedImage(fileName, bytes));
+  /** The stamp saved inside a photo, or `null` if it has none or the data is not valid. A bad file never blocks opening the photo. */
+  async readStamp(bytes: Uint8Array): Promise<StampPayload | null> {
+    const raw = parseOrThrow(z.instanceof(ArrayBuffer), await this.gateway.readStampPayload(bytes));
+    if (raw.byteLength === 0) return null;
+    try {
+      return decodePayload(new Uint8Array(raw));
+    } catch {
+      return null;
+    }
+  }
+
+  async saveStamped(fileName: string, bytes: Uint8Array, payload: Uint8Array | null): Promise<boolean> {
+    return parseOrThrow(z.boolean(), await this.gateway.saveStampedImage(fileName, bytes, payload));
   }
 
   async chooseOutputFolder(): Promise<boolean> {
     return parseOrThrow(z.boolean(), await this.gateway.chooseOutputFolder());
   }
 
-  async saveStampedInFolder(fileName: string, bytes: Uint8Array): Promise<string> {
-    return parseOrThrow(z.string(), await this.gateway.saveStampedImageInFolder(fileName, bytes));
+  async saveStampedInFolder(fileName: string, bytes: Uint8Array, payload: Uint8Array | null): Promise<string> {
+    return parseOrThrow(z.string(), await this.gateway.saveStampedImageInFolder(fileName, bytes, payload));
   }
 }

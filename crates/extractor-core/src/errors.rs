@@ -14,6 +14,7 @@ pub enum ExtractionError {
     InvalidRequest,
     ImageTooLarge,
     ImageDecodeFailed,
+    InvalidStampData,
 }
 
 impl ExtractionError {
@@ -30,6 +31,7 @@ impl ExtractionError {
             Self::InvalidRequest => "invalid-request",
             Self::ImageTooLarge => "image-too-large",
             Self::ImageDecodeFailed => "image-decode-failed",
+            Self::InvalidStampData => "invalid-stamp-data",
         }
     }
 }

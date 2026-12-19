@@ -15,6 +15,7 @@ pub fn run() {
             extract_commands::extract_exif,
             extract_commands::extract_exif_batch_item,
             extract_commands::decode_heif_photo,
+            extract_commands::read_stamp_payload,
             export_commands::export_last_results,
             save_commands::save_stamped_image,
             save_commands::choose_output_folder,

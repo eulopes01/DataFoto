@@ -21,6 +21,11 @@ export class PreviewController {
     return this.source?.height ?? 0;
   }
 
+  /** The clean photo (without the stamp) that is on the canvas now. */
+  get currentSource(): PreviewSource | null {
+    return this.source;
+  }
+
   setSource(source: PreviewSource): void {
     if (this.source !== null && "close" in this.source) this.source.close();
     this.source = source;

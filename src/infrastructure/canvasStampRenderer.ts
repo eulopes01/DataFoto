@@ -1,6 +1,7 @@
 import { buildStampLines } from "../domain/stampText";
 import { computeStampGeometry, type StampGeometry } from "../domain/stampLayout";
 import type { StampSettings } from "../domain/stampSettings";
+import { stampRegion, type Region } from "../domain/stampBounds";
 
 const CAMERA_TEXT_COLOR = "#FFB020";
 
@@ -47,6 +48,22 @@ function drawTextLines(context: CanvasRenderingContext2D, geometry: StampGeometr
   }
 }
 
+function layoutStamp(context: CanvasRenderingContext2D, width: number, height: number, settings: StampSettings): StampGeometry | null {
+  const lines = buildStampLines(settings);
+  if (lines.length === 0) return null;
+  const measure = (text: string, fontCss: string): number => {
+    context.font = fontCss;
+    return context.measureText(text).width;
+  };
+  return computeStampGeometry(width, height, lines, settings, measure);
+}
+
+/** The area of the photo that the stamp covers, or `null` when nothing is stamped. */
+export function measureStampRegion(context: CanvasRenderingContext2D, width: number, height: number, settings: StampSettings): Region | null {
+  const geometry = layoutStamp(context, width, height, settings);
+  return geometry === null ? null : stampRegion(geometry, settings, width, height);
+}
+
 /** Draws the photo at its real resolution, then the stamp on top. All sizes derive from the photo size. */
 export function drawStampedImage(
   context: CanvasRenderingContext2D,
@@ -57,13 +74,8 @@ export function drawStampedImage(
 ): void {
   context.clearRect(0, 0, width, height);
   context.drawImage(source, 0, 0, width, height);
-  const lines = buildStampLines(settings);
-  if (lines.length === 0) return;
-  const measure = (text: string, fontCss: string): number => {
-    context.font = fontCss;
-    return context.measureText(text).width;
-  };
-  const geometry = computeStampGeometry(width, height, lines, settings, measure);
+  const geometry = layoutStamp(context, width, height, settings);
+  if (geometry === null) return;
   context.save();
   context.globalAlpha = settings.opacity / 100;
   drawBackground(context, geometry, settings, width);

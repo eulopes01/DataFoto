@@ -31,7 +31,13 @@ export interface StampBatchReport {
   wasCancelled: boolean;
 }
 
-export type StampImageFunction = (bytes: Uint8Array, fields: ExifStampFields) => Promise<Uint8Array>;
+/** A finished image and, when something is stamped, the hidden data that lets the stamp be edited later. */
+export interface StampedImage {
+  image: Uint8Array;
+  payload: Uint8Array | null;
+}
+
+export type StampImageFunction = (bytes: Uint8Array, fields: ExifStampFields) => Promise<StampedImage>;
 
 async function readOrEmpty(file: BatchFile): Promise<Uint8Array> {
   try {
@@ -56,7 +62,7 @@ export async function extractBatch(files: readonly BatchFile[], service: PhotoSe
 async function stampOne(file: BatchFile, result: ItemResult, service: PhotoService, stampImage: StampImageFunction): Promise<void> {
   if (result.errorCode !== null) throw { code: result.errorCode };
   const stamped = await stampImage(await file.readBytes(), stampFieldsFromResult(result));
-  await service.saveStampedInFolder(file.name, stamped);
+  await service.saveStampedInFolder(file.name, stamped.image, stamped.payload);
 }
 
 /** Stamps each photo with its own EXIF data. One failing photo never stops the others. */

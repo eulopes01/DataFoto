@@ -11,6 +11,7 @@ import { bindPhotoControls, DEMO_FILE_NAME, showDemoPhoto } from "./photoControl
 import { PreviewController } from "./previewController";
 import { bindStyleTab } from "./styleTab";
 import { bindTabs } from "./tabs";
+import { dismissSplash } from "./splashScreen";
 import { bindThemeSwitch } from "./themeSwitch";
 import { createToast } from "./toast";
 
@@ -20,7 +21,7 @@ function createContext(): AppContext {
   const context: AppContext = {
     settings,
     exportSettings: { ...DEFAULT_EXPORT_SETTINGS },
-    session: { fileName: DEMO_FILE_NAME, isDemo: true, exif: null },
+    session: { fileName: DEMO_FILE_NAME, isDemo: true, exif: null, isRestoredStamp: false },
     preview: new PreviewController(byId<HTMLCanvasElement>("previewCanvas"), () => settings),
     service,
     decodePhoto: createPhotoDecoder(service),
@@ -32,6 +33,7 @@ function createContext(): AppContext {
 }
 
 function start(): void {
+  const startedAtMs = Date.now();
   const context = createContext();
   const dataTab = bindDataTab(context);
   const exportTab = bindExportTab(context);
@@ -52,6 +54,7 @@ function start(): void {
   bindBatchTab(context);
   dataTab.syncInputs();
   showDemoPhoto(context);
+  dismissSplash(startedAtMs);
 }
 
 start();

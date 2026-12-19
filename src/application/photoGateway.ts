@@ -6,7 +6,9 @@ export interface PhotoGateway {
   extractExifBatchItem(index: number, fileName: string, bytes: Uint8Array): Promise<unknown>;
   decodeHeif(bytes: Uint8Array): Promise<unknown>;
   exportLastResults(format: ExportFormat): Promise<unknown>;
-  saveStampedImage(fileName: string, bytes: Uint8Array): Promise<unknown>;
+  readStampPayload(bytes: Uint8Array): Promise<unknown>;
+  /** `payload` is the hidden stamp data, so the stamp can be edited when the file is opened again. */
+  saveStampedImage(fileName: string, bytes: Uint8Array, payload: Uint8Array | null): Promise<unknown>;
   chooseOutputFolder(): Promise<unknown>;
-  saveStampedImageInFolder(fileName: string, bytes: Uint8Array): Promise<unknown>;
+  saveStampedImageInFolder(fileName: string, bytes: Uint8Array, payload: Uint8Array | null): Promise<unknown>;
 }

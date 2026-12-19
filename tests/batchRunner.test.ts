@@ -57,7 +57,7 @@ describe("stampBatch", () => {
     const used: string[] = [];
     const stampImage = async (_bytes: Uint8Array, fields: { date: string }) => {
       used.push(fields.date);
-      return new Uint8Array([1]);
+      return { image: new Uint8Array([1]), payload: null };
     };
     const files = [file("a.jpg"), file("b.jpg")];
     const report = await stampBatch(files, [goodResult("a.jpg"), goodResult("b.jpg")], serviceWith(gateway), stampImage);
@@ -70,7 +70,7 @@ describe("stampBatch", () => {
     const gateway = new FakeGateway({ failSaveFor: ["c.jpg"] });
     const stampImage = async (bytes: Uint8Array) => {
       if (bytes.length === 99) throw new Error("C:\\secret\\decode failure");
-      return new Uint8Array([1]);
+      return { image: new Uint8Array([1]), payload: null };
     };
     const files = [file("a.jpg"), file("b.jpg", 99), file("c.jpg"), file("d.jpg")];
     const results = [goodResult("a.jpg"), goodResult("b.jpg"), goodResult("c.jpg"), { ...goodResult("d.jpg"), errorCode: "unsupported-format", metadata: null }];
@@ -87,7 +87,7 @@ describe("stampBatch", () => {
     let checks = 0;
     const control = { isCancelled: () => checks++ >= 1 };
     const files = [file("a.jpg"), file("b.jpg")];
-    const report = await stampBatch(files, [goodResult("a.jpg"), goodResult("b.jpg")], serviceWith(new FakeGateway()), async () => new Uint8Array([1]), control);
+    const report = await stampBatch(files, [goodResult("a.jpg"), goodResult("b.jpg")], serviceWith(new FakeGateway()), async () => ({ image: new Uint8Array([1]), payload: null }), control);
     expect(report).toMatchObject({ saved: 1, wasCancelled: true });
   });
 });

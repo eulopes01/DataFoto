@@ -42,7 +42,7 @@ function describeCurrent(state: NavigatorState): string {
 function applyToSession(context: AppContext, file: File, result: ItemResult, bitmap: ImageBitmap): void {
   const fields = stampFieldsFromResult(result);
   Object.assign(context.settings, applyExifFields(context.settings, fields, false));
-  Object.assign(context.session, { fileName: file.name, isDemo: false, exif: fields });
+  Object.assign(context.session, { fileName: file.name, isDemo: false, exif: fields, isRestoredStamp: false });
   context.preview.setSource(bitmap);
   context.onPhotoChange();
 }

@@ -10,6 +10,7 @@ function serviceReturning(payload: unknown): PhotoService {
     extractExif: async () => payload,
     extractExifBatchItem: async () => payload,
     decodeHeif: async () => payload,
+    readStampPayload: async () => payload,
     exportLastResults: async () => payload,
     saveStampedImage: async () => payload,
     chooseOutputFolder: async () => payload,
@@ -33,18 +34,24 @@ describe("PhotoService validation", () => {
 
   it("rejects answers of the wrong type", async () => {
     await expect(serviceReturning("yes").exportResults("csv")).rejects.toBeInstanceOf(InvalidResponseError);
-    await expect(serviceReturning(1).saveStamped("a", new Uint8Array(1))).rejects.toBeInstanceOf(InvalidResponseError);
-    await expect(serviceReturning({}).saveStampedInFolder("a", new Uint8Array(1))).rejects.toBeInstanceOf(InvalidResponseError);
+    await expect(serviceReturning(1).saveStamped("a", new Uint8Array(1), null)).rejects.toBeInstanceOf(InvalidResponseError);
+    await expect(serviceReturning({}).saveStampedInFolder("a", new Uint8Array(1), null)).rejects.toBeInstanceOf(InvalidResponseError);
   });
 
   it("passes valid booleans and strings through", async () => {
     await expect(serviceReturning(true).chooseOutputFolder()).resolves.toBe(true);
-    await expect(serviceReturning("a-geostamp.jpg").saveStampedInFolder("a", new Uint8Array(1))).resolves.toBe("a-geostamp.jpg");
+    await expect(serviceReturning("a-geostamp.jpg").saveStampedInFolder("a", new Uint8Array(1), null)).resolves.toBe("a-geostamp.jpg");
   });
 
   it("accepts raw pixels only as binary data", async () => {
     await expect(serviceReturning(new ArrayBuffer(8)).decodeHeif(new Uint8Array(1))).resolves.toBeInstanceOf(ArrayBuffer);
     await expect(serviceReturning([1, 2, 3]).decodeHeif(new Uint8Array(1))).rejects.toBeInstanceOf(InvalidResponseError);
     await expect(serviceReturning("AAAA").decodeHeif(new Uint8Array(1))).rejects.toBeInstanceOf(InvalidResponseError);
+  });
+
+  it("reads no stamp when the answer is empty, damaged or not binary", async () => {
+    await expect(serviceReturning(new ArrayBuffer(0)).readStamp(new Uint8Array(1))).resolves.toBeNull();
+    await expect(serviceReturning(new Uint8Array([1, 2, 3, 4, 5, 6]).buffer).readStamp(new Uint8Array(1))).resolves.toBeNull();
+    await expect(serviceReturning("stamp").readStamp(new Uint8Array(1))).rejects.toBeInstanceOf(InvalidResponseError);
   });
 });

@@ -9,6 +9,7 @@ const ORIGIN_NOTES: Record<DataOrigin, { text: string; className: string }> = {
   exif: { text: "Dados lidos do EXIF da foto.", className: "is-exif" },
   "exif-edited": { text: "Dados do EXIF editados manualmente. O carimbo mostra o que está nos campos.", className: "is-edited" },
   manual: { text: "Dados informados manualmente.", className: "" },
+  "restored-stamp": { text: "Carimbo do DataFoto reaberto. Edite os dados e o estilo e salve; o carimbo antigo é substituído.", className: "is-exif" },
 };
 
 const TOGGLE_KEYS = ["showDate", "showWeekday", "showTime", "showCoords", "showLocation"] as const;
@@ -97,7 +98,7 @@ export function bindDataTab(context: AppContext): DataTabHandle {
     byId("weekdayPreview").textContent = weekdayName(settings.date) || "—";
   };
   const updateOrigin = (): void => {
-    const note = ORIGIN_NOTES[describeDataOrigin(settings, context.session.exif)];
+    const note = ORIGIN_NOTES[describeDataOrigin(settings, context.session.exif, context.session.isRestoredStamp)];
     const element = byId("dataOriginNote");
     element.textContent = note.text;
     element.className = `origin-note ${note.className}`.trim();

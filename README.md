@@ -25,8 +25,19 @@ Light and dark themes: the button in the header switches between them. Without a
 
 Four tabs: **Dados** (fields prefilled from EXIF; editing marks them as edited), **Estilo**, **Exportar** (JPEG/PNG, quality, save) and **Lote** (several photos: EXIF table, CSV/JSON export, and the same stamp style applied to all, each with its own EXIF data). In a batch, a photo without date is never stamped with a wrong value.
 
+### Editing a stamp you already saved
+When DataFoto saves a JPEG/PNG it also hides, inside the file, the stamp settings and the original pixels the stamp covers (JPEG: private APP15 segments `DFSTAMP`; PNG: private chunk `dfSt`). Opening that file again restores the clean pixels, fills every control with the saved settings and lets you edit and save; the old stamp is replaced, not stacked.
+- The picture looks like any normal photo elsewhere; other programs ignore the hidden data.
+- It grows the file by the size of the covered area (limit 12 MB for that data; larger stamps are saved without it).
+- Rust validates the data on write and on read (dimensions must match the real image, region inside the image, patch must be a real JPEG/PNG of the right size). Invalid or copied-over data is ignored and the photo opens as an ordinary photo.
+- Only files saved by this version of DataFoto can be edited. Re-saving through other programs usually drops the hidden data. The hidden data holds the stamp text (including GPS and place), so treat the files as sensitive.
+- The Share button does not embed it. In a batch, photos that already carry a stamp are stamped over, not restored.
+
+### Logo at install and at start
+The Windows installers (NSIS and MSI) use the logo in their banner and welcome images (`src-tauri/installer/*.bmp`, sizes required by Tauri: 150×57, 164×314, 493×58, 493×312). When the app opens it shows the logo on a splash for under a second, in the current theme.
+
 ## Architecture
-- `crates/extractor-core` (pure Rust, no Tauri): `file_validator` + `image_dimensions` (size, magic bytes, 80 MP cap read from the header), `exif_reader`, `coordinate_parser`, `datetime_parser`, `batch`, `export` (CSV/JSON), `file_names`, `heif_decoder` (HEIC → pixels), `image_output`, `file_writer` (atomic write, never overwrites).
+- `crates/extractor-core` (pure Rust, no Tauri): `file_validator` + `image_dimensions` (size, magic bytes, 80 MP cap read from the header), `exif_reader`, `coordinate_parser`, `datetime_parser`, `batch`, `export` (CSV/JSON), `file_names`, `heif_decoder` (HEIC → pixels), `stamp_container` + `stamp_payload` (hidden stamp data inside JPEG/PNG), `image_output`, `file_writer` (atomic write, never overwrites).
 - `src-tauri`: thin IPC shell. Photos arrive as a raw binary body; native dialogs are opened in Rust, so the WebView never sends file paths. Last results live in Rust, so exports never depend on data sent back by the WebView.
 - `src` (`domain → application → infrastructure`, plus `ui`): every Rust response is validated with a strict `zod` schema; text is rendered only through `textContent`; the stamp is drawn on a `<canvas>`. The strict CSP forbids inline styles.
 
@@ -37,4 +48,4 @@ Four tabs: **Dados** (fields prefilled from EXIF; editing marks them as edited),
 - Messaging apps (WhatsApp, Instagram) strip EXIF; such photos show `no-exif-data`.
 - Exports contain GPS data: treat the files as sensitive.
 - Output files are JPEG/PNG named `<name>-geostamp.<ext>`, never overwritten (`-2`, `-3`, ...). Max 100 MB per output.
-- Known limitations: the Share button appears only if the WebView supports `navigator.share`; "use my GPS" depends on the WebView/OS; Inter/JetBrains Mono are not bundled (system fallback); the weekday is omitted when the date is invalid; Windows is untested; the icon is provisional.
+- Known limitations: the Share button appears only if the WebView supports `navigator.share`; "use my GPS" depends on the WebView/OS; Inter/JetBrains Mono are not bundled (system fallback); the weekday is omitted when the date is invalid; Windows is untested; the icon is provisional; the installer is unsigned, so Windows SmartScreen will warn.

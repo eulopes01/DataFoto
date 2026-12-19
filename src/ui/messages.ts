@@ -9,6 +9,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   "exif-corrupted": "Metadados EXIF corrompidos.",
   "image-too-large": "Imagem com mais de 80 megapixels.",
   "image-decode-failed": "Não foi possível abrir esta imagem.",
+  "invalid-stamp-data": "Os dados do carimbo salvos nesta foto não são válidos.",
   "encode-failed": "Erro ao gerar imagem.",
   "export-failed": "Não foi possível gravar o arquivo.",
   "batch-too-large": "Selecione no máximo 200 fotos por vez.",
