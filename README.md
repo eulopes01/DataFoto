@@ -76,3 +76,6 @@ The Windows installers (NSIS and MSI) use the logo in their banner and welcome i
 - Exports contain GPS data: treat the files as sensitive.
 - Output files are JPEG/PNG named `<name>-geostamp.<ext>`, never overwritten (`-2`, `-3`, ...). Max 100 MB per output.
 - Known limitations: the Share button appears only if the WebView supports `navigator.share`; "use my GPS" depends on the WebView/OS; Inter/JetBrains Mono are not bundled (system fallback); the weekday is omitted when the date is invalid; Windows is untested; the icon is provisional; the installer is unsigned, so Windows SmartScreen will warn.
+
+## License
+MIT, see [LICENSE](LICENSE). Third-party dependencies keep their own licenses. Note that HEVC (used by HEIC photos) is covered by patents in some countries; anyone distributing or using the HEIC decoding is responsible for any licensing it requires.
