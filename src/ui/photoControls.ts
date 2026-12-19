@@ -29,6 +29,7 @@ function looksLikeImage(file: File): boolean {
 function openWithRestoredStamp(context: AppContext, file: File, clean: ImageBitmap, stamp: StampPayload): void {
   Object.assign(context.settings, stamp.envelope.settings);
   context.exportSettings.mime = stamp.envelope.patchMime;
+  context.exportSettings.embedEditData = true; // the file was editable, so keep it editable until the user says otherwise
   Object.assign(context.session, { fileName: file.name, isDemo: false, exif: null, isRestoredStamp: true });
   context.preview.setSource(clean);
   syncAllControls(context.settings, context.exportSettings);

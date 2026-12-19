@@ -345,6 +345,13 @@
               </div>
               <input type="range" id="rangeQuality" min="60" max="100" value="92" />
             </div>
+            <div class="field check-field">
+              <label class="check-row" for="checkEmbedEditData">
+                <input type="checkbox" id="checkEmbedEditData" />
+                <span>Permitir editar o carimbo depois</span>
+              </label>
+              <span class="helper-text privacy-note">Guarda dentro do arquivo os pixels originais que o carimbo cobre. Quem tiver o arquivo consegue recuperá-los, então deixe desligado nas fotos que serão publicadas. Vale para foto única, Lote e Quick Stamp.</span>
+            </div>
             <div>
               <div class="info-row">
                 <span class="info-label">Resolução real</span>
@@ -419,7 +426,7 @@
               <button type="button" class="btn" id="btnBatchCsv" disabled>Exportar CSV</button>
               <button type="button" class="btn" id="btnBatchJson" disabled>Exportar JSON</button>
             </div>
-            <span class="helper-text">O estilo é o da aba Estilo. Data ou GPS ausentes no EXIF ficam fora do carimbo. O texto de Local é o mesmo para todas as fotos.</span>
+            <span class="helper-text">O estilo é o da aba Estilo. Data ou GPS ausentes no EXIF ficam fora do carimbo. O texto de Local é o mesmo para todas as fotos. Guardar dados para editar o carimbo depois segue a opção da aba Exportar (desligada por padrão).</span>
             <ul class="failure-list" id="batchFailures"></ul>
           </div>
         </div>
@@ -430,7 +437,7 @@
             <div class="card-header">
               <span class="card-title">Quick Stamp</span>
             </div>
-            <span class="helper-text">Escolha um estilo, a pasta com as fotos (as subpastas entram) e a pasta onde salvar. Cada foto recebe a própria data e GPS do EXIF.</span>
+            <span class="helper-text">Escolha um estilo, a pasta com as fotos (as subpastas entram) e a pasta onde salvar. Cada foto recebe a própria data e GPS do EXIF. A opção de editar o carimbo depois segue a aba Exportar (desligada por padrão).</span>
             <select id="selectQuickPreset" aria-label="Estilo do Quick Stamp"></select>
             <button type="button" class="btn btn-primary btn-block" id="btnQuickStart">Escolher pastas e carimbar</button>
             <div class="hidden" id="quickProgressBox">

@@ -37,7 +37,7 @@ function fillOptions(select: HTMLSelectElement, registry: PresetRegistry): void 
 function chooseStyle(context: AppContext, registry: PresetRegistry, name: string): { settings: StampSettings; exportSettings: ExportSettings } {
   const preset = registry.find(name);
   if (preset === undefined) return { settings: { ...context.settings }, exportSettings: { ...context.exportSettings } };
-  return { settings: settingsFromPreset(preset), exportSettings: { ...preset.export } };
+  return { settings: settingsFromPreset(preset), exportSettings: { ...preset.export, embedEditData: context.exportSettings.embedEditData } };
 }
 
 function showProgress(progress: BatchProgress | null): void {

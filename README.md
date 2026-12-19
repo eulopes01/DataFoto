@@ -25,13 +25,14 @@ Light and dark themes: the button in the header switches between them. Without a
 
 Four tabs: **Dados** (fields prefilled from EXIF; editing marks them as edited), **Estilo**, **Exportar** (JPEG/PNG, quality, save) and **Lote** (several photos: EXIF table, CSV/JSON export, and the same stamp style applied to all, each with its own EXIF data). In a batch, a photo without date is never stamped with a wrong value.
 
-### Editing a stamp you already saved
-When DataFoto saves a JPEG/PNG it also hides, inside the file, the stamp settings and the original pixels the stamp covers (JPEG: private APP15 segments `DFSTAMP`; PNG: private chunk `dfSt`). Opening that file again restores the clean pixels, fills every control with the saved settings and lets you edit and save; the old stamp is replaced, not stacked.
-- The picture looks like any normal photo elsewhere; other programs ignore the hidden data.
+### Editing a stamp you already saved (off by default)
+In the **Exportar** tab, *Permitir editar o carimbo depois* is **off by default**. When it is on, DataFoto hides inside the saved JPEG/PNG the stamp settings and the original pixels the stamp covers (JPEG: private APP15 segments `DFSTAMP`; PNG: private chunk `dfSt`). Opening that file again restores the clean pixels, fills every control with the saved settings and lets you edit and save; the old stamp is replaced, not stacked. The switch applies to single photos, Lote and Quick Stamp. Saved styles never carry it.
+- **Privacy:** the hidden data contains the photo's own pixels under the stamp, and anyone who has the file (and this open-source code) can recover them. Leave it off for photos that will be published or shared. With it off, the file holds no hidden data at all.
+- Reopening a file that has the data turns the switch on, so saving keeps it editable until you turn it off.
 - It grows the file by the size of the covered area (limit 12 MB for that data; larger stamps are saved without it).
 - Rust validates the data on write and on read (dimensions must match the real image, region inside the image, patch must be a real JPEG/PNG of the right size). Invalid or copied-over data is ignored and the photo opens as an ordinary photo.
-- Only files saved by this version of DataFoto can be edited. Re-saving through other programs usually drops the hidden data. The hidden data holds the stamp text (including GPS and place), so treat the files as sensitive.
-- The Share button does not embed it. In a batch, photos that already carry a stamp are stamped over, not restored.
+- Only files saved with the switch on can be edited. Re-saving through other programs usually drops the hidden data. The hidden data also holds the stamp text (including GPS and place), so treat those files as sensitive.
+- The Share button never embeds it. In a batch, photos that already carry a stamp are stamped over, not restored.
 
 ### Saved styles
 In the **Estilo** tab, *Estilos salvos* keeps named looks: position, alignment, background, font, color, sizes, date/time/coordinate formats, which fields show, the Local text and the output format. Date, time and GPS are never part of a style: they come from each photo.
@@ -44,7 +45,7 @@ Pick a style (or the current one), then **Escolher pastas e carimbar**: choose t
 - Photos with no date in the EXIF are **skipped and listed** (never stamped with a guessed date). Photos that fail are listed with a plain reason. You can cancel at any time.
 - Output names are `<name>-geostamp.<ext>`, never overwriting (`-2`, `-3`). Files already named `*-geostamp*` and hidden files or folders are ignored, so running again does not stamp outputs.
 - The WebView never sees paths: Rust scans the folder, refuses links, and the WebView refers to photos by number. Limits: 2000 photos, 8 levels of subfolders, 25 MB per photo.
-- Saved files also carry the hidden stamp data, so they can be reopened and edited.
+- Saved files carry the hidden edit data only if *Permitir editar o carimbo depois* is on in the Exportar tab (off by default).
 - One photo at a time (the stamp is drawn in the WebView), so very large folders take a while.
 
 ### Logo at install and at start

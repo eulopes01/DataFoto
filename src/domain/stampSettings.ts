@@ -36,6 +36,11 @@ export interface StampSettings {
 export interface ExportSettings {
   mime: ExportMime;
   jpegQuality: number;
+  /**
+   * Keeps the stamp's settings and the photo's own pixels under the stamp inside the saved file, so the stamp can be edited later.
+   * Anyone with the file can recover those pixels, so it is off unless the user turns it on.
+   */
+  embedEditData: boolean;
 }
 
 export const DEMO_LOCATION = "Carapicuíba - SP";
@@ -65,7 +70,7 @@ export const DEFAULT_STAMP_SETTINGS: StampSettings = {
   opacity: 92,
 };
 
-export const DEFAULT_EXPORT_SETTINGS: ExportSettings = { mime: "image/jpeg", jpegQuality: 92 };
+export const DEFAULT_EXPORT_SETTINGS: ExportSettings = { mime: "image/jpeg", jpegQuality: 92, embedEditData: false };
 
 export function createDefaultSettings(): StampSettings {
   return { ...DEFAULT_STAMP_SETTINGS };

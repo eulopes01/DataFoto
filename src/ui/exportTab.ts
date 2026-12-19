@@ -20,7 +20,7 @@ async function encodeCurrentImage(context: AppContext): Promise<{ bytes: Uint8Ar
   return { bytes: await encodeCanvas(context.preview.canvas, mime, jpegQuality / 100), mime };
 }
 
-/** Without this data the saved photo still works; it just cannot have its stamp edited later. */
+/** Only when the user allowed it. Without this data the saved photo still works; it just cannot have its stamp edited later. */
 async function createPayloadForSave(context: AppContext): Promise<Uint8Array | null> {
   const source = context.preview.currentSource;
   if (source === null) return null;
@@ -58,6 +58,10 @@ function bindOutputSettings(context: AppContext): void {
   bindSegmented("exportFormatSeg", (value) => {
     context.exportSettings.mime = pick<ExportMime>(value, ["image/jpeg", "image/png"], "image/jpeg");
     qualityRow.classList.toggle("hidden", context.exportSettings.mime !== "image/jpeg");
+  });
+  const embed = byId<HTMLInputElement>("checkEmbedEditData");
+  embed.addEventListener("change", () => {
+    context.exportSettings.embedEditData = embed.checked;
   });
   bindRange(byId<HTMLInputElement>("rangeQuality"), byId("valQuality"), (value) => `${value}%`, (value) => {
     context.exportSettings.jpegQuality = value;

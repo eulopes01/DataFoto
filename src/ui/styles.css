@@ -761,3 +761,8 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
   .splash { transition: none; }
   .splash-logo { animation: none; }
 }
+
+/* Export tab: the privacy switch for keeping edit data inside the file. */
+.check-row { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; }
+.check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.privacy-note { margin-top: 6px; }

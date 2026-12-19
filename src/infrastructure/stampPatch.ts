@@ -9,7 +9,7 @@ const MAX_PATCH_BYTES = 12 * 1024 * 1024;
 
 /**
  * Packs what is needed to edit the stamp later: the stamp's settings and the photo's own pixels under it.
- * Returns `null` when nothing is stamped, or when the covered area is too big to keep.
+ * Returns `null` when the user has not allowed it, when nothing is stamped, or when the covered area is too big to keep.
  */
 export async function createStampPayload(
   source: CanvasImageSource,
@@ -18,6 +18,7 @@ export async function createStampPayload(
   settings: StampSettings,
   exportSettings: ExportSettings,
 ): Promise<Uint8Array | null> {
+  if (!exportSettings.embedEditData) return null;
   const patchCanvas = document.createElement("canvas");
   const context = patchCanvas.getContext("2d");
   if (context === null) return null;

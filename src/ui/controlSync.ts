@@ -37,6 +37,7 @@ function syncStyleControls(settings: StampSettings): void {
 
 function syncExportControls(exportSettings: ExportSettings): void {
   activate("#exportFormatSeg .seg-btn", "value", exportSettings.mime);
+  byId<HTMLInputElement>("checkEmbedEditData").checked = exportSettings.embedEditData;
   byId("jpegQualityRow").classList.toggle("hidden", exportSettings.mime !== "image/jpeg");
 }
 
