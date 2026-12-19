@@ -9,6 +9,7 @@ function serviceReturning(payload: unknown): PhotoService {
   const gateway: PhotoGateway = {
     extractExif: async () => payload,
     extractExifBatchItem: async () => payload,
+    decodeHeif: async () => payload,
     exportLastResults: async () => payload,
     saveStampedImage: async () => payload,
     chooseOutputFolder: async () => payload,
@@ -39,5 +40,11 @@ describe("PhotoService validation", () => {
   it("passes valid booleans and strings through", async () => {
     await expect(serviceReturning(true).chooseOutputFolder()).resolves.toBe(true);
     await expect(serviceReturning("a-geostamp.jpg").saveStampedInFolder("a", new Uint8Array(1))).resolves.toBe("a-geostamp.jpg");
+  });
+
+  it("accepts raw pixels only as binary data", async () => {
+    await expect(serviceReturning(new ArrayBuffer(8)).decodeHeif(new Uint8Array(1))).resolves.toBeInstanceOf(ArrayBuffer);
+    await expect(serviceReturning([1, 2, 3]).decodeHeif(new Uint8Array(1))).rejects.toBeInstanceOf(InvalidResponseError);
+    await expect(serviceReturning("AAAA").decodeHeif(new Uint8Array(1))).rejects.toBeInstanceOf(InvalidResponseError);
   });
 });

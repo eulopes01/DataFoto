@@ -1,6 +1,8 @@
 use extractor_core::batch::extract_from_bytes;
+use extractor_core::errors::ExtractionError;
+use extractor_core::heif_decoder::decode_heif_message;
 use extractor_core::model::ItemResult;
-use tauri::ipc::Request;
+use tauri::ipc::{Request, Response};
 use tauri::State;
 
 use crate::command_error::CommandError;
@@ -25,4 +27,15 @@ pub async fn extract_exif_batch_item(
     let result = extract_from_bytes(&file_name, raw_body(&request)?);
     state.record(index, result.clone())?;
     Ok(result)
+}
+
+/// Decodes a HEIC photo natively, because the WebView cannot decode it on every system.
+/// The answer is binary: width and height as little-endian `u32`, then RGBA bytes.
+#[tauri::command]
+pub async fn decode_heif_photo(request: Request<'_>) -> Result<Response, CommandError> {
+    let bytes = raw_body(&request)?.to_vec();
+    let message = tauri::async_runtime::spawn_blocking(move || decode_heif_message(&bytes))
+        .await
+        .map_err(|_| ExtractionError::ImageDecodeFailed)??;
+    Ok(Response::new(message))
 }

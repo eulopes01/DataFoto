@@ -13,6 +13,7 @@ pub enum ExtractionError {
     NoOutputFolder,
     InvalidRequest,
     ImageTooLarge,
+    ImageDecodeFailed,
 }
 
 impl ExtractionError {
@@ -28,6 +29,7 @@ impl ExtractionError {
             Self::NoOutputFolder => "no-output-folder",
             Self::InvalidRequest => "invalid-request",
             Self::ImageTooLarge => "image-too-large",
+            Self::ImageDecodeFailed => "image-decode-failed",
         }
     }
 }

@@ -1,5 +1,6 @@
 import { PhotoService } from "../application/photoService";
 import { createDefaultSettings, DEFAULT_EXPORT_SETTINGS } from "../domain/stampSettings";
+import { createPhotoDecoder } from "../infrastructure/photoDecoder";
 import { TauriPhotoGateway } from "../infrastructure/tauriPhotoGateway";
 import type { AppContext } from "./appContext";
 import { bindBatchTab } from "./batchTab";
@@ -13,13 +14,15 @@ import { bindTabs } from "./tabs";
 import { createToast } from "./toast";
 
 function createContext(): AppContext {
+  const service = new PhotoService(new TauriPhotoGateway());
   const settings = { ...createDefaultSettings(), ...currentDateAndTime() };
   const context: AppContext = {
     settings,
     exportSettings: { ...DEFAULT_EXPORT_SETTINGS },
     session: { fileName: DEMO_FILE_NAME, isDemo: true, exif: null },
     preview: new PreviewController(byId<HTMLCanvasElement>("previewCanvas"), () => settings),
-    service: new PhotoService(new TauriPhotoGateway()),
+    service,
+    decodePhoto: createPhotoDecoder(service),
     showToast: createToast(byId("toast")),
     onChange: () => undefined,
     onPhotoChange: () => undefined,

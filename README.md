@@ -22,15 +22,15 @@ Desktop app (Tauri 2 + TypeScript + Rust, Windows 11 and Linux) that reads **dat
 Four tabs: **Dados** (fields prefilled from EXIF; editing marks them as edited), **Estilo**, **Exportar** (JPEG/PNG, quality, save) and **Lote** (several photos: EXIF table, CSV/JSON export, and the same stamp style applied to all, each with its own EXIF data). In a batch, a photo without date is never stamped with a wrong value.
 
 ## Architecture
-- `crates/extractor-core` (pure Rust, no Tauri): `file_validator` + `image_dimensions` (size, magic bytes, 80 MP cap read from the header), `exif_reader`, `coordinate_parser`, `datetime_parser`, `batch`, `export` (CSV/JSON), `file_names`, `image_output`, `file_writer` (atomic write, never overwrites).
+- `crates/extractor-core` (pure Rust, no Tauri): `file_validator` + `image_dimensions` (size, magic bytes, 80 MP cap read from the header), `exif_reader`, `coordinate_parser`, `datetime_parser`, `batch`, `export` (CSV/JSON), `file_names`, `heif_decoder` (HEIC → pixels), `image_output`, `file_writer` (atomic write, never overwrites).
 - `src-tauri`: thin IPC shell. Photos arrive as a raw binary body; native dialogs are opened in Rust, so the WebView never sends file paths. Last results live in Rust, so exports never depend on data sent back by the WebView.
 - `src` (`domain → application → infrastructure`, plus `ui`): every Rust response is validated with a strict `zod` schema; text is rendered only through `textContent`; the stamp is drawn on a `<canvas>`. The strict CSP forbids inline styles.
 
 ## Limits and notes
-- Up to 200 photos per batch, 25 MB per file. Supported: JPEG, PNG, TIFF, WebP, HEIC/HEIF/AVIF.
+- Up to 200 photos per batch, 25 MB per file. Supported: JPEG, PNG, TIFF, WebP and HEIC/HEIF (the iPhone default). EXIF is read for all of them; stamping needs the image to be decoded, and HEIC is decoded natively in Rust (pure-Rust `heifer` crate, up to 50 megapixels, sRGB, rotation applied) because the WebView cannot do it on every system. AVIF: EXIF only, not stamped.
 - `DateTimeOriginal` has no timezone. The offset is shown only when the camera recorded it; otherwise the row is flagged `timezone-unknown`. GPS time is always UTC.
 - EXIF can be edited by anyone, so it is **not proof of authenticity**. Rows where local time and GPS time disagree are flagged `date-gps-mismatch`.
 - Messaging apps (WhatsApp, Instagram) strip EXIF; such photos show `no-exif-data`.
 - Exports contain GPS data: treat the files as sensitive.
 - Output files are JPEG/PNG named `<name>-geostamp.<ext>`, never overwritten (`-2`, `-3`, ...). Max 100 MB per output.
-- Known limitations: the Share button appears only if the WebView supports `navigator.share`; "use my GPS" depends on the WebView/OS; Inter/JetBrains Mono are not bundled (system fallback); HEIC EXIF is read but the WebView may not decode it for stamping; the weekday is omitted when the date is invalid; Windows is untested; the icon is provisional.
+- Known limitations: the Share button appears only if the WebView supports `navigator.share`; "use my GPS" depends on the WebView/OS; Inter/JetBrains Mono are not bundled (system fallback); the weekday is omitted when the date is invalid; Windows is untested; the icon is provisional.

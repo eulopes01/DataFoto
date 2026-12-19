@@ -90,7 +90,7 @@ async function stampAll(context: AppContext, state: BatchState): Promise<void> {
   await withBusy(state, async () => {
     try {
       if (!(await context.service.chooseOutputFolder())) return;
-      const stamper = createBatchStamper(() => context.settings, () => context.exportSettings);
+      const stamper = createBatchStamper(() => context.settings, () => context.exportSettings, context.decodePhoto);
       const control = { onProgress: showProgress, isCancelled: () => state.cancelRequested };
       const report = await stampBatch(state.files, state.results, context.service, stamper, control);
       showSummary(describeStampReport(report));

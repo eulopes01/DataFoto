@@ -1,6 +1,6 @@
 import { applyExifFields, hasDate, hasGps, stampFieldsFromResult } from "../application/exifPrefill";
 import { createDemoImage } from "../infrastructure/demoImage";
-import { decodeImage, readFileBytes } from "../infrastructure/imageFiles";
+import { readFileBytes } from "../infrastructure/imageFiles";
 import type { AppContext } from "./appContext";
 import { byId } from "./dom";
 import { describeErrorCode, describeUnknownError } from "./messages";
@@ -14,13 +14,20 @@ function describeLoadedPhoto(hasExifDate: boolean, hasExifGps: boolean): string 
   return "Foto carregada. Sem EXIF: preencha data e GPS manualmente.";
 }
 
+const HEIF_NAME = /\.(heic|heif)$/i;
+
+/** Some systems report no type for .heic files, so the name is accepted too. The native side checks the real bytes. */
+function looksLikeImage(file: File): boolean {
+  return file.type.startsWith("image/") || HEIF_NAME.test(file.name);
+}
+
 /** The native side checks size, type and declared dimensions first, so a bad file never reaches the decoder. */
 async function loadPhoto(context: AppContext, file: File): Promise<void> {
-  if (!file.type.startsWith("image/")) return context.showToast("Selecione um arquivo de imagem válido.");
+  if (!looksLikeImage(file)) return context.showToast("Selecione um arquivo de imagem válido.");
   try {
     const result = await context.service.readExif(file.name, await readFileBytes(file));
     if (result.errorCode !== null) return context.showToast(describeErrorCode(result.errorCode));
-    const bitmap = await decodeImage(file);
+    const bitmap = await context.decodePhoto(file);
     const fields = stampFieldsFromResult(result);
     Object.assign(context.settings, applyExifFields(context.settings, fields, true));
     Object.assign(context.session, { fileName: file.name, isDemo: false, exif: fields });

@@ -22,6 +22,11 @@ export class PhotoService {
     return parseOrThrow(itemResultSchema, await this.gateway.extractExifBatchItem(index, fileName, bytes));
   }
 
+  /** Raw pixels of a HEIC photo: width and height (little-endian u32), then RGBA bytes. */
+  async decodeHeif(bytes: Uint8Array): Promise<ArrayBuffer> {
+    return parseOrThrow(z.instanceof(ArrayBuffer), await this.gateway.decodeHeif(bytes));
+  }
+
   async exportResults(format: ExportFormat): Promise<boolean> {
     return parseOrThrow(z.boolean(), await this.gateway.exportLastResults(format));
   }

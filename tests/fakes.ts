@@ -26,6 +26,10 @@ export class FakeGateway implements PhotoGateway {
     return this.resultFor(fileName, bytes.length);
   }
 
+  async decodeHeif(): Promise<unknown> {
+    return new ArrayBuffer(0);
+  }
+
   async exportLastResults(): Promise<unknown> {
     return true;
   }

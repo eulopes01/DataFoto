@@ -28,6 +28,10 @@ export class TauriPhotoGateway implements PhotoGateway {
     return sendBytes("extract_exif_batch_item", bytes, { "x-file-name": encodeName(fileName), "x-batch-index": String(index) });
   }
 
+  decodeHeif(bytes: Uint8Array): Promise<unknown> {
+    return sendBytes("decode_heif_photo", bytes, {});
+  }
+
   exportLastResults(format: ExportFormat): Promise<unknown> {
     return invoke<unknown>("export_last_results", { format });
   }

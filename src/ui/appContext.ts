@@ -1,6 +1,7 @@
 import type { ExifStampFields } from "../application/exifPrefill";
 import type { PhotoService } from "../application/photoService";
 import type { ExportSettings, StampSettings } from "../domain/stampSettings";
+import type { PhotoDecoder } from "../infrastructure/photoDecoder";
 import type { PreviewController } from "./previewController";
 import type { ShowToast } from "./toast";
 
@@ -17,6 +18,7 @@ export interface AppContext {
   session: PhotoSession;
   preview: PreviewController;
   service: PhotoService;
+  decodePhoto: PhotoDecoder;
   showToast: ShowToast;
   /** A setting changed: redraw and refresh what depends on it. */
   onChange: () => void;

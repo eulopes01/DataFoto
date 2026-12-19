@@ -712,6 +712,7 @@ dependencies = [
 name = "extractor-core"
 version = "0.1.0"
 dependencies = [
+ "heifer",
  "kamadak-exif",
  "serde",
  "serde_json",
@@ -1158,6 +1159,46 @@ name = "heck"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
+
+[[package]]
+name = "heifer"
+version = "0.3.29"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e6ea3e2873b31262a90b3d47a6bea483221d82d7cabdd93f06ae448e75329a98"
+dependencies = [
+ "heifer-hevc-dec",
+ "heifer-hevc-enc",
+ "heifer-isobmff",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "heifer-hevc-dec"
+version = "0.3.29"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72f62a0e7e67cb36f6906780e7731aa528e3d8c55de2b73b31bd8c22bfc9408b"
+dependencies = [
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "heifer-hevc-enc"
+version = "0.3.29"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "da5acbcbef806b45111c00c7fb3bbc7f29adda357c560440ab225c593c73041d"
+dependencies = [
+ "heifer-hevc-dec",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "heifer-isobmff"
+version = "0.3.29"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72acdd0a9962ce2cdafcec3b7a6056f011cd6725197d023864945a175e68e947"
+dependencies = [
+ "thiserror 2.0.21",
+]
 
 [[package]]
 name = "html5ever"

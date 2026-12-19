@@ -8,6 +8,7 @@ pub mod file_names;
 pub mod file_validator;
 pub mod file_writer;
 pub mod header_text;
+pub mod heif_decoder;
 pub mod image_dimensions;
 pub mod image_output;
 pub mod model;

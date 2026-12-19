@@ -1,7 +1,6 @@
 import { findViewableIndex, firstViewableIndex, viewPosition, type StepDirection } from "../application/batchNavigation";
 import { applyExifFields, stampFieldsFromResult } from "../application/exifPrefill";
 import type { ItemResult } from "../domain/photoMetadata";
-import { decodeImage } from "../infrastructure/imageFiles";
 import type { AppContext } from "./appContext";
 import { byId } from "./dom";
 import { describeUnknownError } from "./messages";
@@ -54,7 +53,7 @@ async function show(context: AppContext, state: NavigatorState, index: number): 
   if (file === undefined || result === undefined) return;
   const requestId = ++state.requestId;
   try {
-    const bitmap = await decodeImage(file);
+    const bitmap = await context.decodePhoto(file);
     if (requestId !== state.requestId) return bitmap.close();
     applyToSession(context, file, result, bitmap);
     state.current = index;
