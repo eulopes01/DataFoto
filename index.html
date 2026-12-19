@@ -373,6 +373,12 @@
             <div class="card-header">
               <span class="card-title">Resultado</span>
             </div>
+            <div class="batch-nav">
+              <button type="button" class="btn btn-sm" id="btnBatchPrev" aria-label="Foto anterior" disabled>&#9664;</button>
+              <span class="batch-nav-label" id="batchNavLabel" role="status" aria-live="polite">Nenhuma foto selecionada</span>
+              <button type="button" class="btn btn-sm" id="btnBatchNext" aria-label="Próxima foto" disabled>&#9654;</button>
+            </div>
+            <span class="helper-text">Use os botões, as setas do teclado ou clique numa linha para ver cada foto com o carimbo. Edições de data e GPS na aba Dados não valem para o lote.</span>
             <div class="batch-results" id="batchResults"></div>
           </div>
 

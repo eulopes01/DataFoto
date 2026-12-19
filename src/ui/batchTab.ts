@@ -5,15 +5,16 @@ import type { ExportFormat, ItemResult } from "../domain/photoMetadata";
 import { createBatchStamper } from "../infrastructure/batchStamper";
 import { readFileBytes } from "../infrastructure/imageFiles";
 import type { AppContext } from "./appContext";
+import { createBatchNavigator, type BatchNavigator } from "./batchNavigator";
 import { byId } from "./dom";
 import { describeErrorCode, describeUnknownError } from "./messages";
-import { renderResultsTable } from "./resultsTable";
 
 interface BatchState {
   files: BatchFile[];
   results: ItemResult[];
   isBusy: boolean;
   cancelRequested: boolean;
+  navigator: BatchNavigator;
 }
 
 const ACTION_BUTTONS = ["btnBatchStamp", "btnBatchCsv", "btnBatchJson"];
@@ -32,6 +33,7 @@ function showProgress(progress: BatchProgress | null): void {
 
 function refreshControls(state: BatchState): void {
   byId<HTMLButtonElement>("btnBatchPick").disabled = state.isBusy;
+  state.navigator.setBusy(state.isBusy);
   for (const id of ACTION_BUTTONS) byId<HTMLButtonElement>(id).disabled = state.isBusy || state.results.length === 0;
 }
 
@@ -75,7 +77,7 @@ async function readSelection(context: AppContext, state: BatchState, files: File
     showFailures(null);
     try {
       state.results = await extractBatch(state.files, context.service, { onProgress: showProgress, isCancelled: () => state.cancelRequested });
-      renderResultsTable(byId("batchResults"), state.results);
+      state.navigator.setBatch(files, state.results);
       const summary = summarizeResults(state.results);
       showSummary(`${summary.total} foto(s): ${summary.withDate} com data, ${summary.withGps} com GPS, ${summary.failed} com erro.`);
     } catch (error) {
@@ -108,7 +110,7 @@ async function exportResults(context: AppContext, format: ExportFormat): Promise
 }
 
 export function bindBatchTab(context: AppContext): void {
-  const state: BatchState = { files: [], results: [], isBusy: false, cancelRequested: false };
+  const state: BatchState = { files: [], results: [], isBusy: false, cancelRequested: false, navigator: createBatchNavigator(context) };
   const input = byId<HTMLInputElement>("batchFileInput");
   byId("btnBatchPick").addEventListener("click", () => input.click());
   input.addEventListener("change", () => {

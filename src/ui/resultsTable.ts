@@ -34,20 +34,48 @@ function buildCells(item: ItemResult): string[] {
   ];
 }
 
-function createRow(item: ItemResult): HTMLTableRowElement {
+export type RowSelectHandler = (index: number) => void;
+
+function makeSelectable(row: HTMLTableRowElement, index: number, onSelect: RowSelectHandler): void {
+  row.dataset["index"] = String(index);
+  row.tabIndex = 0;
+  row.addEventListener("click", () => onSelect(index));
+  row.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    onSelect(index);
+  });
+}
+
+function createRow(item: ItemResult, index: number, onSelect: RowSelectHandler | undefined): HTMLTableRowElement {
   const row = document.createElement("tr");
   if (item.errorCode !== null) row.className = "row-error";
+  else if (onSelect !== undefined) makeSelectable(row, index, onSelect);
   for (const text of buildCells(item)) row.append(createCell(text));
   return row;
 }
 
 /** Every value goes through `textContent`, so file-controlled text can never become markup. */
-export function renderResultsTable(container: HTMLElement, results: readonly ItemResult[]): void {
+export function renderResultsTable(container: HTMLElement, results: readonly ItemResult[], onSelect?: RowSelectHandler): void {
   container.replaceChildren();
   if (results.length === 0) return;
   const table = document.createElement("table");
   const body = document.createElement("tbody");
-  body.append(...results.map(createRow));
+  body.append(...results.map((item, index) => createRow(item, index, onSelect)));
   table.append(createHeader(), body);
   container.append(table);
+}
+
+/** Highlights the row of the photo on screen (`null` clears it) and keeps it in view. */
+export function markSelectedRow(container: HTMLElement, selectedIndex: number | null): void {
+  for (const row of Array.from(container.querySelectorAll<HTMLElement>("tbody tr"))) {
+    const isSelected = selectedIndex !== null && row.dataset["index"] === String(selectedIndex);
+    row.classList.toggle("is-selected", isSelected);
+    if (isSelected) {
+      row.setAttribute("aria-current", "true");
+      row.scrollIntoView?.({ block: "nearest" });
+    } else {
+      row.removeAttribute("aria-current");
+    }
+  }
 }
