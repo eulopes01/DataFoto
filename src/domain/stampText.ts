@@ -79,8 +79,8 @@ export function formatCoordinates(settings: Pick<StampSettings, "lat" | "lon" | 
   const latitude = parseCoordinate(settings.lat, 90);
   const longitude = parseCoordinate(settings.lon, 180);
   if (latitude === null || longitude === null) return "";
-  if (settings.coordFormat === "dms") return `${toDms(latitude, true)} ${toDms(longitude, false)}`;
-  return `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+  if (settings.coordFormat === "dms") return `Lat: ${toDms(latitude, true)}  Lon: ${toDms(longitude, false)}`;
+  return `Lat: ${latitude.toFixed(6)}  Lon: ${longitude.toFixed(6)}`;
 }
 
 function dateAndTimeLine(settings: StampSettings): string {

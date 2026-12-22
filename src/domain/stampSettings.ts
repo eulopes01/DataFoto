@@ -55,7 +55,7 @@ export const DEFAULT_STAMP_SETTINGS: StampSettings = {
   date: "",
   time: "",
   dateFormat: "dmy",
-  timeFormat: "24h",
+  timeFormat: "24hs",
   lat: "-23.5235",
   lon: "-46.8407",
   coordFormat: "dec",

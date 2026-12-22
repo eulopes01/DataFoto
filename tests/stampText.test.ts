@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createDefaultSettings, type StampSettings } from "../src/domain/stampSettings";
+import { createDefaultSettings, DEFAULT_STAMP_SETTINGS, type StampSettings } from "../src/domain/stampSettings";
 import {
   buildStampLines, formatCoordinates, formatDateString, formatTimeString, parseCoordinate, parseDate, toDms, weekdayName,
 } from "../src/domain/stampText";
@@ -55,12 +55,12 @@ describe("coordinates", () => {
   });
 
   it("formats decimal coordinates with five decimals", () => {
-    expect(formatCoordinates(settingsWith({ lat: "-23.5235", lon: "-46.8407" }))).toBe("-23.52350, -46.84070");
+    expect(formatCoordinates(settingsWith({ lat: "-23.5235", lon: "-46.8407" }))).toBe("Lat: -23.523500  Lon: -46.840700");
   });
 
   it("formats degrees, minutes and seconds like the specification example", () => {
     const settings = settingsWith({ lat: "-23.5235", lon: "-46.8407", coordFormat: "dms" });
-    expect(formatCoordinates(settings)).toBe("23°31'24.6\"S 46°50'26.5\"O");
+    expect(formatCoordinates(settings)).toBe("Lat: 23°31'24.6\"S  Lon: 46°50'26.5\"O");
   });
 
   it("never shows 60 seconds because of rounding", () => {
@@ -77,7 +77,7 @@ describe("coordinates", () => {
 describe("buildStampLines", () => {
   it("builds the four lines in order", () => {
     const lines = buildStampLines(settingsWith({ location: "  Carapicuíba - SP " }));
-    expect(lines).toEqual(["01/05/2024  10:20", "Quarta-feira", "-23.52350, -46.84070", "Carapicuíba - SP"]);
+    expect(lines).toEqual(["01/05/2024  10:20:30", "Quarta-feira", "Lat: -23.523500  Lon: -46.840700", "Carapicuíba - SP"]);
   });
 
   it("respects the visibility toggles", () => {
@@ -88,5 +88,13 @@ describe("buildStampLines", () => {
   it("leaves out fields without a valid value instead of inventing them", () => {
     const lines = buildStampLines(settingsWith({ date: "", time: "", lat: "", lon: "", location: "" }));
     expect(lines).toEqual([]);
+  });
+});
+
+describe("default stamp format", () => {
+  it("shows seconds with the time and labels the coordinates", () => {
+    const settings = settingsWith({ time: "13:56:06", lat: "-20.611658", lon: "-51.610303" });
+    expect(formatTimeString({ time: settings.time, timeFormat: DEFAULT_STAMP_SETTINGS.timeFormat })).toBe("13:56:06");
+    expect(formatCoordinates(settings)).toBe("Lat: -20.611658  Lon: -51.610303");
   });
 });
